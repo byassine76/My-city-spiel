@@ -7,4 +7,11 @@ dependencies {
   if(enableGraalNative == 'true') {
     implementation "io.github.berstanio:gdx-svmhelper-annotations:$graalHelperVersion"
   }
+
+  // Testing
+  testImplementation "org.junit.jupiter:junit-jupiter:5.9.2"
+}
+
+test {
+  useJUnitPlatform()
 }
