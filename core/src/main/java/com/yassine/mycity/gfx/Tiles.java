@@ -21,7 +21,7 @@ public class Tiles {
     public Tiles(int size) {
         this.size = size;
 
-        grass     = loadOrGenerate("boardd/grass.png",     makeGrass(size));
+        grass     = loadOrGenerate("board/grass.png",     makeGrass(size));
         forest    = loadOrGenerate("board/forest.jpg",    makeForest(size));
         mountain  = loadOrGenerate("board/mountain.jpg",  makeMountain(size));
         river     = loadOrGenerate("boardd/river.jpg",     makeRiver(size));

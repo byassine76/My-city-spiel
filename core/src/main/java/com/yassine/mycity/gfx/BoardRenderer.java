@@ -29,7 +29,10 @@ public class BoardRenderer {
                     case GRASS:    batch.draw(tiles.grass,    x*cell, y*cell); break;
                     case FOREST:   batch.draw(tiles.forest,   x*cell, y*cell); break;
                     case MOUNTAIN: batch.draw(tiles.mountain, x*cell, y*cell); break;
-                    case RIVER:    batch.draw(tiles.river,    x*cell, y*cell); break;
+                    case RIVER:
+                        batch.draw(tiles.river, x * cell, y * cell);   // ← restore this
+                        break;
+
                 }
             }
         }

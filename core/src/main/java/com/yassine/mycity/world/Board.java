@@ -39,6 +39,8 @@ public class Board {
 
     public boolean hasTree(int x, int y) { return tree[x][y]; }
     public boolean hasRock(int x, int y) { return rock[x][y]; }
+
+
     public void setTree(int x, int y, boolean v) {
         tree[x][y] = v;
         if (v) rock[x][y] = false;   // cannot be both

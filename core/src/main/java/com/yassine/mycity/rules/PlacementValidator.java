@@ -38,12 +38,18 @@ public class PlacementValidator {
 
         // bounds, overlap, terrain
         for (Cell c : cells) {
-            if (!board.isInside(c.x(), c.y())) return Result.fail(FailReason.OUT_OF_BOUNDS);
-            if (board.isOccupied(c.x(), c.y())) return Result.fail(FailReason.OVERLAP);
+            if (!board.isInside(c.x(), c.y()))
+                return Result.fail(FailReason.OUT_OF_BOUNDS);
+            if (board.isOccupied(c.x(), c.y()))
+                return Result.fail(FailReason.OVERLAP);
+
             Terrain t = board.getTerrain(c.x(), c.y());
-            if (t == Terrain.RIVER) return Result.fail(FailReason.ON_RIVER);
-            if (t != Terrain.GRASS) return Result.fail(FailReason.NOT_ON_GRASS);
+            if (t != Terrain.GRASS)
+                return Result.fail(FailReason.NOT_ON_GRASS);
+            if (t == Terrain.RIVER)
+                return Result.fail(FailReason.ON_RIVER);
         }
+
 
         // cannot cross the river column
         // cannot straddle river: all cells must be either strictly on the left side
