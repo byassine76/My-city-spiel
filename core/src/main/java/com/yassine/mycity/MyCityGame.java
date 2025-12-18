@@ -2,6 +2,7 @@ package com.yassine.mycity;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.yassine.mycity.view.GameScreen;
 
 public class MyCityGame extends Game {
     public SpriteBatch batch;
@@ -9,7 +10,7 @@ public class MyCityGame extends Game {
     @Override
     public void create() {
         batch = new SpriteBatch();
-        setScreen(new GameScreen(this)); // We'll build this next
+        setScreen(new GameScreen(this));
     }
 
     @Override

@@ -2,7 +2,6 @@ package com.yassine.mycity.controller;
 
 import com.yassine.mycity.model.GameState;
 import com.yassine.mycity.rules.Building;
-import com.yassine.mycity.rules.Cell;
 import com.yassine.mycity.rules.Pieces;
 import com.yassine.mycity.rules.PlacementValidator;
 import com.yassine.mycity.world.Board;
@@ -15,12 +14,6 @@ public class GameController {
 
     private final GameState state;
 
-    // hover info (view needs to read these)
-    public int hoverX = -1;
-    public int hoverY = -1;
-    public PlacementValidator.Result lastCheck =
-        new PlacementValidator.Result(false, PlacementValidator.FailReason.OK);
-
     public GameController(GameState state) {
         this.state = state;
     }
@@ -28,16 +21,19 @@ public class GameController {
     // ----------------- Input-style actions -----------------
 
     public void rotateCW() {
+        if (state.phase != GameState.Phase.PLAYING) return;
         state.rotation = nextCW(state.rotation);
         refreshCheck();
     }
 
     public void rotateCCW() {
+        if (state.phase != GameState.Phase.PLAYING) return;
         state.rotation = nextCCW(state.rotation);
         refreshCheck();
     }
 
     public void toggleMirror() {
+        if (state.phase != GameState.Phase.PLAYING) return;
         state.mirror = !state.mirror;
         refreshCheck();
     }
@@ -52,9 +48,9 @@ public class GameController {
             return;
         }
 
-        state.current  = Pieces.DECK[state.deckIdx];
+        state.current = Pieces.DECK[state.deckIdx];
         state.rotation = Building.Rotation.R0;
-        state.mirror   = false;
+        state.mirror = false;
         refreshCheck();
     }
 
@@ -67,25 +63,27 @@ public class GameController {
     /** Called when mouse moves over a grid cell. */
     public void updateHover(int gx, int gy) {
         if (!state.board.isInside(gx, gy)) {
-            hoverX = hoverY = -1;
-            lastCheck = new PlacementValidator.Result(false, PlacementValidator.FailReason.OK);
+            state.hoverX = -1;
+            state.hoverY = -1;
+            state.lastCheck = new PlacementValidator.Result(false, PlacementValidator.FailReason.OK);
             return;
         }
-        hoverX = gx;
-        hoverY = gy;
+
+        state.hoverX = gx;
+        state.hoverY = gy;
         refreshCheck();
     }
 
     /** Called when player clicks to place current piece. */
     public boolean tryPlaceAtHover() {
         if (state.phase != GameState.Phase.PLAYING) return false;
-        if (hoverX < 0 || hoverY < 0) return false;
-        if (!lastCheck.ok) return false;
+        if (state.hoverX < 0 || state.hoverY < 0) return false;
+        if (!state.lastCheck.ok) return false;
 
         PlacementValidator.commit(
             state.board,
             state.current,
-            hoverX, hoverY,
+            state.hoverX, state.hoverY,
             state.rotation,
             state.mirror
         );
@@ -99,9 +97,15 @@ public class GameController {
     /** Called when ENTER pressed on summary screen. */
     public void continueAfterSummary() {
         if (state.phase != GameState.Phase.ROUND_SUMMARY) return;
+
         state.round++;
         state.phase = GameState.Phase.PLAYING;
         state.lastTally = null;
+
+        // keep score cumulative, reset placement stats per round if you want:
+        // state.piecesPlaced = 0;
+        // state.firstPlacement = true;
+
         state.resetDeck();
         refreshCheck();
     }
@@ -109,11 +113,11 @@ public class GameController {
     // ----------------- Internal helpers -----------------
 
     private void refreshCheck() {
-        if (hoverX >= 0 && hoverY >= 0) {
-            lastCheck = PlacementValidator.validate(
+        if (state.hoverX >= 0 && state.hoverY >= 0) {
+            state.lastCheck = PlacementValidator.validate(
                 state.board,
                 state.current,
-                hoverX, hoverY,
+                state.hoverX, state.hoverY,
                 state.rotation,
                 state.mirror,
                 state.firstPlacement
@@ -124,8 +128,8 @@ public class GameController {
     private void endRound() {
         Board.ScoreTally tally = state.board.tallyScore();
         state.lastTally = tally;
-        state.score    += tally.total();
-        state.phase     = GameState.Phase.ROUND_SUMMARY;
+        state.score += tally.total();
+        state.phase = GameState.Phase.ROUND_SUMMARY;
     }
 
     private static Building.Rotation nextCW(Building.Rotation r) {

@@ -1,4 +1,4 @@
-package com.yassine.mycity;
+package com.yassine.mycity.view;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
@@ -12,16 +12,15 @@ import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Vector3;
+import com.yassine.mycity.MyCityGame;
 import com.yassine.mycity.controller.GameController;
 import com.yassine.mycity.gfx.BoardRenderer;
-import com.yassine.mycity.gfx.RiverRenderer;
 import com.yassine.mycity.gfx.Tiles;
 import com.yassine.mycity.model.GameState;
 import com.yassine.mycity.rules.Pieces;
 import com.yassine.mycity.world.Board;
 import com.yassine.mycity.world.BoardPatterns;
 import com.yassine.mycity.world.Terrain;
-
 
 public class GameScreen implements Screen {
 
@@ -33,35 +32,27 @@ public class GameScreen implements Screen {
     private final BitmapFont font;
     private final GlyphLayout layout = new GlyphLayout();
 
-
-
-
-
     private final int cell = 48;
 
     // MVC
     private final GameState state;
     private final GameController controller;
+
+    // view resources
     private final Board board;
     private final Tiles tiles;
     private final BoardRenderer boardRenderer;
 
-    // view-only state
-    private boolean showHelp = true;
-
     public GameScreen(MyCityGame game) {
         this.game = game;
 
-        // --- Model board + pattern ---
         Board b = new Board(11, 11, -1);
         BoardPatterns.paintClassic(b, 42L);
         this.board = b;
 
-        // --- GameState + Controller ---
         this.state = new GameState(board);
         this.controller = new GameController(state);
 
-        // --- Rendering setup ---
         cam = new OrthographicCamera();
         cam.setToOrtho(false, board.cols * cell, board.rows * cell);
 
@@ -72,46 +63,29 @@ public class GameScreen implements Screen {
         tiles = new Tiles(cell);
         boardRenderer = new BoardRenderer(board, tiles, cell);
 
-
-
-
         font = new BitmapFont();
         font.setColor(Color.WHITE);
 
-        // --- Input: forward to controller ---
         Gdx.input.setInputProcessor(new InputAdapter() {
             final Vector3 tmp = new Vector3();
 
             @Override
             public boolean keyDown(int keycode) {
                 if (state.phase == GameState.Phase.ROUND_SUMMARY) {
-                    if (keycode == Input.Keys.ENTER) {
-                        controller.continueAfterSummary();
-                    }
-                    return true; // block other keys while summary is shown
+                    if (keycode == Input.Keys.ENTER) controller.continueAfterSummary();
+                    return true;
                 }
 
                 switch (keycode) {
-                    case Input.Keys.Q:
-                        controller.rotateCCW();
-                        return true;
-                    case Input.Keys.E:
-                        controller.rotateCW();
-                        return true;
-                    case Input.Keys.R:
-                        controller.toggleMirror();
-                        return true;
-                    case Input.Keys.SPACE:
-                        controller.nextPiece();
-                        return true;
-                    case Input.Keys.P:
-                        controller.pass();
-                        return true;
+                    case Input.Keys.Q: controller.rotateCCW(); return true;
+                    case Input.Keys.E: controller.rotateCW(); return true;
+                    case Input.Keys.R: controller.toggleMirror(); return true;
+                    case Input.Keys.SPACE: controller.nextPiece(); return true;
+                    case Input.Keys.P: controller.pass(); return true;
                     case Input.Keys.H:
-                        showHelp = !showHelp;
+                        state.showHelp = !state.showHelp;
                         return true;
-                    default:
-                        return false;
+                    default: return false;
                 }
             }
 
@@ -148,7 +122,7 @@ public class GameScreen implements Screen {
         shapes.setProjectionMatrix(cam.combined);
         hudBatch.setProjectionMatrix(cam.combined);
 
-        // --- wood table background ---
+        // wood background
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         shapes.setColor(0.47f, 0.35f, 0.22f, 1f);
         shapes.rect(-cell * 2, -cell * 2, board.cols * cell + cell * 4, board.rows * cell + cell * 4);
@@ -156,19 +130,13 @@ public class GameScreen implements Screen {
         shapes.rect(-cell, -cell, board.cols * cell + cell * 2, board.rows * cell + cell * 2);
         shapes.end();
 
-        // --- 1) Terrain ---
+        // terrain + placed
         worldBatch.begin();
-// 1) board terrain + placed buildings
         boardRenderer.drawTerrain(worldBatch);
         boardRenderer.drawPlaced(worldBatch);
-
-
-
         worldBatch.end();
 
-
-
-        // --- 2) tree / rock markers ---
+        // tree/rock markers
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         for (int x = 0; x < board.cols; x++) {
             for (int y = 0; y < board.rows; y++) {
@@ -191,29 +159,25 @@ public class GameScreen implements Screen {
         }
         shapes.end();
 
-        // --- 3) Ghost overlay ---
-        if (controller.hoverX >= 0 && controller.hoverY >= 0) {
+        // ghost overlay (reads from MODEL)
+        if (state.hoverX >= 0 && state.hoverY >= 0) {
+            shapes.begin(ShapeRenderer.ShapeType.Filled);
             boardRenderer.drawGhost(
                 shapes,
-                state.current.transformed(
-                    controller.hoverX,
-                    controller.hoverY,
-                    state.rotation,
-                    state.mirror),
-                controller.lastCheck.ok
+                state.current.transformed(state.hoverX, state.hoverY, state.rotation, state.mirror),
+                state.lastCheck.ok
             );
+            shapes.end();
         }
 
-        // --- 4) Grid lines ---
+        // grid
         shapes.begin(ShapeRenderer.ShapeType.Line);
         shapes.setColor(Color.DARK_GRAY);
-        for (int x = 0; x <= board.cols; x++)
-            shapes.line(x * cell, 0, x * cell, board.rows * cell);
-        for (int y = 0; y <= board.rows; y++)
-            shapes.line(0, y * cell, board.cols * cell, y * cell);
+        for (int x = 0; x <= board.cols; x++) shapes.line(x * cell, 0, x * cell, board.rows * cell);
+        for (int y = 0; y <= board.rows; y++) shapes.line(0, y * cell, board.cols * cell, y * cell);
         shapes.end();
 
-        // --- 5) HUD ---
+        // HUD
         hudBatch.begin();
         float pad = 10f;
 
@@ -224,14 +188,13 @@ public class GameScreen implements Screen {
                 "   First: " + (state.firstPlacement ? "YES" : "NO") +
                 "   Score: " + state.score +
                 "   Placed: " + state.piecesPlaced +
-                (controller.lastCheck.ok ? "   Status: OK"
-                    : "   Status: " + controller.lastCheck.reason);
+                (state.lastCheck.ok ? "   Status: OK" : "   Status: " + state.lastCheck.reason);
 
         layout.setText(font, info);
         font.setColor(Color.WHITE);
         font.draw(hudBatch, info, pad, board.rows * cell + pad + layout.height);
 
-        if (showHelp) {
+        if (state.showHelp) {
             String help = "[Q]/[E]=Rotate   [R]=Mirror   [SPACE]=Next   [P]=Pass(-1)   [H]=Help   Click=Place";
             layout.setText(font, help);
             font.setColor(Color.LIGHT_GRAY);
@@ -239,12 +202,11 @@ public class GameScreen implements Screen {
             font.setColor(Color.WHITE);
         }
 
-        // --- 6) Round summary overlay ---
+        // round summary overlay
         if (state.phase == GameState.Phase.ROUND_SUMMARY && state.lastTally != null) {
             float w = board.cols * cell;
             float h = board.rows * cell;
 
-            // dim background
             shapes.begin(ShapeRenderer.ShapeType.Filled);
             shapes.setColor(0, 0, 0, 0.45f);
             shapes.rect(0, 0, w, h);
@@ -285,14 +247,18 @@ public class GameScreen implements Screen {
             font.setColor(Color.WHITE);
             font.draw(hudBatch, title, tx, ty);
             ty -= 28f;
+
             font.setColor(Color.LIME);
             font.draw(hudBatch, l1, tx, ty); ty -= 22f;
+
             font.setColor(Color.SALMON);
             font.draw(hudBatch, l2, tx, ty); ty -= 22f;
             font.draw(hudBatch, l3, tx, ty); ty -= 28f;
+
             font.setColor(Color.WHITE);
             font.draw(hudBatch, l4, tx, ty); ty -= 22f;
             font.draw(hudBatch, l5, tx, ty); ty -= 28f;
+
             font.setColor(Color.LIGHT_GRAY);
             font.draw(hudBatch, hint, tx, ty);
             font.setColor(Color.WHITE);
@@ -301,12 +267,11 @@ public class GameScreen implements Screen {
         hudBatch.end();
     }
 
-    // left from your file – not actually used, but harmless
     private Color colorFor(Terrain t) {
-        if (t == Terrain.GRASS)    return new Color(0.18f, 0.36f, 0.22f, 1f);
-        if (t == Terrain.FOREST)   return new Color(0.10f, 0.26f, 0.14f, 1f);
+        if (t == Terrain.GRASS) return new Color(0.18f, 0.36f, 0.22f, 1f);
+        if (t == Terrain.FOREST) return new Color(0.10f, 0.26f, 0.14f, 1f);
         if (t == Terrain.MOUNTAIN) return new Color(0.35f, 0.35f, 0.38f, 1f);
-        return new Color(0.18f, 0.45f, 0.75f, 1f); // RIVER
+        return new Color(0.18f, 0.45f, 0.75f, 1f);
     }
 
     @Override public void resize(int width, int height) {}
@@ -322,7 +287,5 @@ public class GameScreen implements Screen {
         shapes.dispose();
         hudBatch.dispose();
         font.dispose();
-
-
     }
 }

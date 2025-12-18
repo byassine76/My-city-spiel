@@ -2,6 +2,7 @@ package com.yassine.mycity.model;
 
 import com.yassine.mycity.rules.Building;
 import com.yassine.mycity.rules.Pieces;
+import com.yassine.mycity.rules.PlacementValidator;
 import com.yassine.mycity.world.Board;
 
 /** Pure game state: no rendering, no LibGDX here. */
@@ -15,6 +16,8 @@ public class GameState {
     public Building.Rotation rotation;
     public boolean mirror;
 
+    public boolean showHelp = true;
+
     // meta
     public boolean firstPlacement = true;
     public int score = 0;
@@ -24,22 +27,24 @@ public class GameState {
     public enum Phase { PLAYING, ROUND_SUMMARY }
     public Phase phase = Phase.PLAYING;
 
-    // last round breakdown (optional, used by summary overlay)
+    // summary breakdown
     public Board.ScoreTally lastTally = null;
+
+    // hover + validation (View reads, Controller writes)
+    public int hoverX = -1;
+    public int hoverY = -1;
+    public PlacementValidator.Result lastCheck =
+        new PlacementValidator.Result(false, PlacementValidator.FailReason.OK);
 
     public GameState(Board board) {
         this.board = board;
-
-        this.deckIdx   = 0;
-        this.current   = Pieces.DECK[0];
-        this.rotation  = Building.Rotation.R0;
-        this.mirror    = false;
+        resetDeck();
     }
 
     public void resetDeck() {
-        deckIdx  = 0;
-        current  = Pieces.DECK[0];
+        deckIdx = 0;
+        current = Pieces.DECK[0];
         rotation = Building.Rotation.R0;
-        mirror   = false;
+        mirror = false;
     }
 }
