@@ -22,6 +22,7 @@ import com.yassine.mycity.rules.Pieces;
 import com.yassine.mycity.world.Board;
 import com.yassine.mycity.world.BoardPatterns;
 import com.yassine.mycity.world.Terrain;
+import com.yassine.mycity.gfx.RiverRenderer;
 
 public class GameScreen implements Screen {
 
@@ -37,6 +38,7 @@ public class GameScreen implements Screen {
 
     private final int cell = 48;
 
+
     // MVC
     private final GameState state;
     private final GameController controller;
@@ -46,8 +48,18 @@ public class GameScreen implements Screen {
     private final Tiles tiles;
     private final BoardRenderer boardRenderer;
 
+
+    private final RiverRenderer riverRenderer;
+
+
+
+
     public GameScreen(MyCityGame game) {
         this.game = game;
+
+
+
+
 
         Board b = new Board(11, 11, -1);
         BoardPatterns.paintClassic(b, 42L);
@@ -65,6 +77,8 @@ public class GameScreen implements Screen {
 
         tiles = new Tiles(cell);
         boardRenderer = new BoardRenderer(board, tiles, cell);
+
+        this.riverRenderer = new RiverRenderer(board, cell);
 
         font = new BitmapFont();
         font.setColor(Color.WHITE);
@@ -153,6 +167,14 @@ public class GameScreen implements Screen {
         boardRenderer.drawPlaced(worldBatch);
         worldBatch.end();
 
+        worldBatch.begin();
+        boardRenderer.drawTerrain(worldBatch);
+        boardRenderer.drawPlaced(worldBatch);
+        worldBatch.end();
+
+// draw river line between tiles
+        riverRenderer.draw(shapes);
+
         // tree/rock markers
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         for (int x = 0; x < board.cols; x++) {
@@ -175,6 +197,11 @@ public class GameScreen implements Screen {
             }
         }
         shapes.end();
+
+
+
+// markers, ghost, grid continue after this...
+
 
         // ghost overlay (reads from MODEL)
         // --- 3) Ghost overlay ---

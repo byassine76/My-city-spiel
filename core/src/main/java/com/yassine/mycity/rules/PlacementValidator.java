@@ -46,51 +46,28 @@ public class PlacementValidator {
             Terrain t = board.getTerrain(c.x(), c.y());
             if (t != Terrain.GRASS)
                 return Result.fail(FailReason.NOT_ON_GRASS);
-            if (t == Terrain.RIVER)
-                return Result.fail(FailReason.ON_RIVER);
         }
 
-
-        // cannot cross the river column
-        // cannot straddle river: all cells must be either strictly on the left side
-// of every river column they touch or strictly on the right side.
-// Implementation: for each cell, find nearest river column in that row.
-// If some cells are left and some right of their local river, fail.
-        Boolean leftOfRiver = null;
-        for (Cell c : cells) {
-            // find any river tile in this row; if none, skip this cell
-            boolean found = false;
-            for (int rx = 0; rx < board.cols; rx++) {
-                if (board.getTerrain(rx, c.y()) == Terrain.RIVER) {
-                    if (c.x() == rx) return Result.fail(FailReason.ON_RIVER);
-                    boolean isLeft = c.x() < rx;
-                    if (leftOfRiver == null) leftOfRiver = Boolean.valueOf(isLeft);
-                    else if (leftOfRiver.booleanValue() != isLeft) return Result.fail(FailReason.CROSSES_RIVER);
-                    found = true;
-                    break; // use the first river cell in that row
-                }
-            }
-            // if no river in this row, nothing to constrain for this cell
-        }
-
-
-        // adjacency
+        // First placement must touch river (start zone)
         if (isFirst) {
             boolean touchesRiver = false;
             for (Cell c : cells) {
-                for (int i = 0; i < N4.length; i++) {
-                    int nx = c.x() + N4[i][0], ny = c.y() + N4[i][1];
-                    if (board.isInside(nx, ny) && board.isRiver(nx, ny)) { touchesRiver = true; break; }
+                if (board.isInRiverStartZone(c.x(), c.y())) {
+                    touchesRiver = true;
+                    break;
                 }
-                if (touchesRiver) break;
             }
             if (!touchesRiver) return Result.fail(FailReason.MUST_TOUCH_RIVER_FIRST);
         } else {
+            // Must touch existing buildings (normal rule)
             boolean touchesExisting = false;
             for (Cell c : cells) {
                 for (int i = 0; i < N4.length; i++) {
                     int nx = c.x() + N4[i][0], ny = c.y() + N4[i][1];
-                    if (board.isInside(nx, ny) && board.isOccupied(nx, ny)) { touchesExisting = true; break; }
+                    if (board.isInside(nx, ny) && board.isOccupied(nx, ny)) {
+                        touchesExisting = true;
+                        break;
+                    }
                 }
                 if (touchesExisting) break;
             }
@@ -99,6 +76,7 @@ public class PlacementValidator {
 
         return Result.ok();
     }
+
 
     public static void commit(Board board, Building piece, int ox, int oy,
                               Building.Rotation rot, boolean mirrorX) {

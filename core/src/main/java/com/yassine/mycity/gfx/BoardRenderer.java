@@ -24,19 +24,20 @@ public class BoardRenderer {
     public void drawTerrain(SpriteBatch batch) {
         for (int x = 0; x < board.cols; x++) {
             for (int y = 0; y < board.rows; y++) {
-                Terrain t = board.getTerrain(x,y);
+                Terrain t = board.getTerrain(x, y);
                 switch (t) {
-                    case GRASS:    batch.draw(tiles.grass,    x*cell, y*cell); break;
-                    case FOREST:   batch.draw(tiles.forest,   x*cell, y*cell); break;
+                    case GRASS:    batch.draw(tiles.grass, x*cell, y*cell); break;
+                    case FOREST:   batch.draw(tiles.forest, x*cell, y*cell); break;
                     case MOUNTAIN: batch.draw(tiles.mountain, x*cell, y*cell); break;
                     case RIVER:
-                        batch.draw(tiles.river, x * cell, y * cell);   // ← restore this
+                        // no longer used (river is drawn by RiverRenderer)
+                        batch.draw(tiles.grass, x*cell, y*cell);
                         break;
-
                 }
             }
         }
     }
+
 
     /** Assumes batch.begin() is ALREADY active. */
     public void drawPlaced(SpriteBatch batch) {
