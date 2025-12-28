@@ -17,6 +17,7 @@ import com.yassine.mycity.controller.GameController;
 import com.yassine.mycity.gfx.BoardRenderer;
 import com.yassine.mycity.gfx.Tiles;
 import com.yassine.mycity.model.GameState;
+import com.yassine.mycity.rules.Cell;
 import com.yassine.mycity.rules.Pieces;
 import com.yassine.mycity.world.Board;
 import com.yassine.mycity.world.BoardPatterns;
@@ -31,6 +32,8 @@ public class GameScreen implements Screen {
     private final SpriteBatch hudBatch;
     private final BitmapFont font;
     private final GlyphLayout layout = new GlyphLayout();
+    private final Vector3 tmp = new Vector3();
+
 
     private final int cell = 48;
 
@@ -118,6 +121,20 @@ public class GameScreen implements Screen {
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
         cam.update();
+
+        // Keep hover updated even if mouseMoved event is not fired
+        Vector3 tmp = new Vector3(Gdx.input.getX(), Gdx.input.getY(), 0);
+        cam.unproject(tmp);
+        int gx = (int)(tmp.x / cell);
+        int gy = (int)(tmp.y / cell);
+        controller.updateHover(gx, gy);
+
+        tmp.set(Gdx.input.getX(), Gdx.input.getY(), 0);
+        cam.unproject(tmp);
+        controller.updateHover((int)(tmp.x / cell), (int)(tmp.y / cell));
+
+
+
         worldBatch.setProjectionMatrix(cam.combined);
         shapes.setProjectionMatrix(cam.combined);
         hudBatch.setProjectionMatrix(cam.combined);
@@ -160,15 +177,35 @@ public class GameScreen implements Screen {
         shapes.end();
 
         // ghost overlay (reads from MODEL)
+        // --- 3) Ghost overlay ---
         if (state.hoverX >= 0 && state.hoverY >= 0) {
             shapes.begin(ShapeRenderer.ShapeType.Filled);
-            boardRenderer.drawGhost(
-                shapes,
-                state.current.transformed(state.hoverX, state.hoverY, state.rotation, state.mirror),
-                state.lastCheck.ok
+            boardRenderer.drawGhostFilled(
+                    shapes,
+                    state.current.transformed(
+                            state.hoverX,
+                            state.hoverY,
+                            state.rotation,
+                            state.mirror
+                    ),
+                    state.lastCheck.ok
+            );
+            shapes.end();
+
+            shapes.begin(ShapeRenderer.ShapeType.Line);
+            boardRenderer.drawGhostOutline(
+                    shapes,
+                    state.current.transformed(
+                            state.hoverX,
+                            state.hoverY,
+                            state.rotation,
+                            state.mirror
+                    )
             );
             shapes.end();
         }
+
+
 
         // grid
         shapes.begin(ShapeRenderer.ShapeType.Line);

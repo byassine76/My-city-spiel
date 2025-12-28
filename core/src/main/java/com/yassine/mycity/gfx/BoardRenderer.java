@@ -51,19 +51,21 @@ public class BoardRenderer {
     }
 
     /** Assumes NO other begin() is active. */
-    public void drawGhost(ShapeRenderer sr, Iterable<Cell> cells, boolean ok) {
-        sr.begin(ShapeRenderer.ShapeType.Filled);
-        if (ok) sr.setColor(0f, 1f, 0f, 0.25f); else sr.setColor(1f, 0f, 0f, 0.25f);
-        for (Cell c : cells) {
-            sr.rect(c.x()*cell, c.y()*cell, cell, cell);
-        }
-        sr.end();
+    // gfx/BoardRenderer.java
+    public void drawGhostFilled(ShapeRenderer sr, Iterable<Cell> cells, boolean ok) {
+        if (ok) sr.setColor(0f, 1f, 0f, 0.25f);
+        else    sr.setColor(1f, 0f, 0f, 0.25f);
 
-        sr.begin(ShapeRenderer.ShapeType.Line);
-        sr.setColor(new Color(0f,0f,0f,0.4f));
         for (Cell c : cells) {
-            sr.rect(c.x()*cell, c.y()*cell, cell, cell);
+            sr.rect(c.x() * cell, c.y() * cell, cell, cell);
         }
-        sr.end();
     }
+
+    public void drawGhostOutline(ShapeRenderer sr, Iterable<Cell> cells) {
+        sr.setColor(new Color(0f, 0f, 0f, 0.4f));
+        for (Cell c : cells) {
+            sr.rect(c.x() * cell, c.y() * cell, cell, cell);
+        }
+    }
+
 }
