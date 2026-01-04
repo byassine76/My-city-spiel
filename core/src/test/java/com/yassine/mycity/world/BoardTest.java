@@ -27,9 +27,9 @@ public class BoardTest {
     // Test 2: Überprüfe, dass alle Felder am Anfang Gras sind
     @Test
     public void testDefaultTerrainIsGrass() {
-        assertTrue(board.isGrass(0, 0));
-        assertTrue(board.isGrass(5, 5));
-        assertTrue(board.isGrass(9, 9));
+        assertEquals(Terrain.GRASS, board.getTerrain(0, 0));
+        assertEquals(Terrain.GRASS, board.getTerrain(5, 5));
+        assertEquals(Terrain.GRASS, board.getTerrain(9, 9));
     }
 
     // Test 3: Überprüfe, ob Positionen korrekt validiert werden
