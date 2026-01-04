@@ -205,7 +205,7 @@ public class GameScreen implements Screen {
 
         // ghost overlay (reads from MODEL)
         // --- 3) Ghost overlay ---
-        if (state.hoverX >= 0 && state.hoverY >= 0) {
+        if (state.hoverX >= 0 && state.hoverY >= 0 && state.current != null) {
             shapes.begin(ShapeRenderer.ShapeType.Filled);
             boardRenderer.drawGhostFilled(
                     shapes,

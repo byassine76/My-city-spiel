@@ -50,7 +50,8 @@ public class GameController {
         state.deckIdx++;
 
         if (state.deckIdx >= Pieces.DECK.length) {
-            state.deckIdx = Pieces.DECK.length - 1; // Prevent index overflow
+            state.deckIdx = Pieces.DECK.length - 1;
+            state.current = null; // No more pieces
             endRound();
             return;
         }
@@ -120,6 +121,10 @@ public class GameController {
     // ----------------- Internal helpers -----------------
 
     private void refreshCheck() {
+        if (state.current == null) {
+            state.lastCheck = new PlacementValidator.Result(false, PlacementValidator.FailReason.OK);
+            return;
+        }
         if (state.hoverX >= 0 && state.hoverY >= 0) {
             state.lastCheck = PlacementValidator.validate(
                 state.board,
