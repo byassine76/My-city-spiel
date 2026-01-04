@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 // Einfache Unit Tests für die Board Klasse
-// Geeignet für Anfänger
 //mit hilfe Lisa K.I!
 public class BoardTest {
 

@@ -50,6 +50,7 @@ public class GameController {
         state.deckIdx++;
 
         if (state.deckIdx >= Pieces.DECK.length) {
+            state.deckIdx = Pieces.DECK.length - 1; // Prevent index overflow
             endRound();
             return;
         }
