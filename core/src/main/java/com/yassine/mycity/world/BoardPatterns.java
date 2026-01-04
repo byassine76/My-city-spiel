@@ -46,29 +46,32 @@ public final class BoardPatterns {
             b.setTerrain(pos[0], pos[1], Terrain.FOREST);
         }
 
-        // River polyline between tiles:
-        // Use grid points in [0..W]x[0..H]. Start at top, end at bottom.
-        int gx = clamp(W / 2, 2, W - 2);
-        int gy = H;                 // top border
-        b.addRiverPoint(gx, gy);
-
-        while (gy > 0) {
-            // mostly go down
-            int stepsDown = 1 + (rnd.nextFloat() < 0.25f ? 1 : 0);
-            for (int i = 0; i < stepsDown && gy > 0; i++) {
-                gy -= 1;
-                b.addRiverPoint(gx, gy);
-            }
-
-            // sometimes shift sideways by 1 (still between tiles)
-            if (rnd.nextFloat() < 0.55f) {
-                int dir = rnd.nextBoolean() ? 1 : -1;
-                int nx = gx + dir;
-                if (nx >= 2 && nx <= W - 2) {
-                    gx = nx;
-                    b.addRiverPoint(gx, gy);
-                }
-            }
+        // River polyline - Fixed path (axis-aligned segments only)
+        // Path: Y=11(X=5) → Y=10(X=5) → Y=9(X=4) → Y=8(X=4) → Y=7(X=3) → 
+        //       Y=6(X=5) → Y=5(X=5) → Y=4(X=5) → Y=3(X=4) → Y=2(X=3) → Y=1(X=2) → Y=0(X=2)
+        int[][] riverPoints = {
+            {5, 11}, // Start top
+            {5, 10},
+            {5, 9},  // Before X changes
+            {4, 9},  // X: 5→4
+            {4, 8},
+            {4, 7},  // Before X changes
+            {3, 7},  // X: 4→3
+            {3, 6},  // Before X changes
+            {4, 6},  // X: 3→4 (intermediate)
+            {5, 6},  // X: 4→5
+            {5, 5},
+            {5, 4},
+            {5, 3},  // Before X changes
+            {4, 3},  // X: 5→4
+            {4, 2},  // Before X changes
+            {3, 2},  // X: 4→3
+            {3, 1},  // Before X changes
+            {2, 1},  // X: 3→2
+            {2, 0}   // End bottom
+        };
+        for (int[] point : riverPoints) {
+            b.addRiverPoint(point[0], point[1]);
         }
 
         // build touch zone cells for first placement
