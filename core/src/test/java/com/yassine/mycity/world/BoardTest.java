@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 // Einfache Unit Tests für die Board Klasse
 // Geeignet für Anfänger
+//mit hilfe Lisa K.I!
 public class BoardTest {
 
     private Board board;
@@ -36,7 +37,7 @@ public class BoardTest {
     public void testIsInside() {
         assertTrue(board.isInside(0, 0));
         assertTrue(board.isInside(5, 5));
-        assertFalse(board.isInside(-1, 0));
+        assertFalse(board.isInside(-1, 0)); //should return false
         assertFalse(board.isInside(10, 0));
     }
 
