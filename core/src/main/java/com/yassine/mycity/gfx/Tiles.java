@@ -1,128 +1,220 @@
 package com.yassine.mycity.gfx;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.MathUtils;
 
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.files.FileHandle;
-
-/** Loads textures from assets/board/*.png when present; otherwise generates them. */
 public class Tiles {
-    public final int size;       // tile size in pixels
+
+    public final int size;
     public final Texture grass;
     public final Texture forest;
     public final Texture mountain;
     public final Texture river;
-    public final Texture piece;      // building fill
-    public final Texture pieceEdge;  // building border/edge
+    public final Texture tree;
+    public final Texture rock;
+
+    public final Texture piece;
+    public final Texture pieceEdge;
 
     public Tiles(int size) {
         this.size = size;
 
-        grass     = loadOrGenerate("board/grass.png",     makeGrass(size));
-        forest    = loadOrGenerate("board/forest.jpg",    makeForest(size));
-        mountain  = loadOrGenerate("board/mountain.jpg",  makeMountain(size));
-        river     = loadOrGenerate("boardd/river.jpg",     makeRiver(size));
+        grass = loadOrGenerate("board/grass.png", makeGrass(size));
+        forest = loadOrGenerate("board/forest.png", makeForest(size));
+        mountain = loadOrGenerate("board/mountain.png", makeMountain(size));
+        river = loadOrGenerate("board/river.png", makeRiver(size));
+        tree = loadOrGenerate("board/tree.png", makeTree(size));
+        rock = loadOrGenerate("board/rock.png", makeRock(size));
 
-        piece     = makePiece(size, new Color(0.70f, 0.85f, 1f, 1f));
+        piece = makePiece(size, new Color(0.70f, 0.85f, 1f, 1f));
         pieceEdge = makePieceEdge(size);
     }
 
-    // ---------- image loading with fallback ----------
-    private Texture loadOrGenerate(String path, Texture fallback) {
-        try {
-            FileHandle fh = Gdx.files.internal(path);
-            if (fh.exists()) {
-                Texture t = new Texture(fh);
-                t.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
-                Gdx.app.log("Tiles", "Loaded texture: " + path);
-                return t;
-            }
-        } catch (Throwable ignored) { }
-        Gdx.app.log("Tiles", "Using procedural texture for: " + path);
-        return fallback;
+    private Texture loadOrGenerate(String internalPath, Pixmap fallback) {
+        FileHandle fh = Gdx.files.internal(internalPath);
+        if (fh.exists()) {
+            return new Texture(fh);
+        }
+        Texture t = new Texture(fallback);
+        fallback.dispose();
+        return t;
     }
 
-    // ---------- procedural generators (used only if PNG missing) ----------
-    private Texture makeGrass(int s) {
-        Pixmap pm = new Pixmap(s, s, Pixmap.Format.RGBA8888);
-        pm.setColor(0.17f, 0.35f, 0.22f, 1f); pm.fill();
+    private Pixmap makeGrass(int s) {
+        Pixmap p = new Pixmap(s, s, Pixmap.Format.RGBA8888);
+        p.setColor(new Color(0.17f, 0.33f, 0.22f, 1f));
+        p.fill();
         for (int i = 0; i < s * 6; i++) {
-            pm.setColor(0.20f + MathUtils.random(-0.02f, 0.02f),
-                0.40f + MathUtils.random(-0.03f, 0.03f),
-                0.25f + MathUtils.random(-0.02f, 0.02f),
-                0.20f);
-            pm.drawPixel(MathUtils.random(s - 1), MathUtils.random(s - 1));
+            float a = MathUtils.random(0.05f, 0.12f);
+            p.setColor(0.1f, 0.45f, 0.2f, a);
+            p.drawPixel(MathUtils.random(s - 1), MathUtils.random(s - 1));
         }
-        return pixmapToTexture(pm);
+        return p;
     }
 
-    private Texture makeForest(int s) {
-        Pixmap pm = new Pixmap(s, s, Pixmap.Format.RGBA8888);
-        pm.setColor(0.10f, 0.24f, 0.14f, 1f); pm.fill();
-        int stripes = Math.max(4, s / 3);
-        for (int i = 0; i < stripes; i++) {
-            pm.setColor(0.09f, 0.28f, 0.16f, 0.25f);
-            int x = Math.round(i * (s / (float) stripes));
-            pm.drawLine(x, 0, x, s - 1);
+    private Pixmap makeForest(int s) {
+        Pixmap p = new Pixmap(s, s, Pixmap.Format.RGBA8888);
+        p.setColor(new Color(0.08f, 0.20f, 0.10f, 1f));
+        p.fill();
+        for (int i = 0; i < s * 10; i++) {
+            float a = MathUtils.random(0.05f, 0.16f);
+            p.setColor(0.02f, 0.10f, 0.05f, a);
+            p.drawPixel(MathUtils.random(s - 1), MathUtils.random(s - 1));
         }
-        for (int i = 0; i < s * 6; i++) {
-            pm.setColor(0.12f, 0.30f, 0.18f, 0.20f);
-            pm.drawPixel(MathUtils.random(s - 1), MathUtils.random(s - 1));
-        }
-        return pixmapToTexture(pm);
+        return p;
     }
 
-    private Texture makeMountain(int s) {
-        Pixmap pm = new Pixmap(s, s, Pixmap.Format.RGBA8888);
-        pm.setColor(0.36f, 0.36f, 0.40f, 1f); pm.fill();
-        for (int y = 0; y < s; y++) {
-            float t = (float) y / (s - 1);
-            pm.setColor(0.30f + 0.08f * t, 0.30f + 0.08f * t, 0.34f + 0.08f * t, 0.15f);
-            pm.drawLine(0, y, s - 1, y);
+    private Pixmap makeMountain(int s) {
+        Pixmap p = new Pixmap(s, s, Pixmap.Format.RGBA8888);
+        p.setColor(new Color(0.45f, 0.45f, 0.48f, 1f));
+        p.fill();
+        for (int i = 0; i < s * 10; i++) {
+            float a = MathUtils.random(0.06f, 0.18f);
+            float g = MathUtils.random(0.3f, 0.6f);
+            p.setColor(g, g, g, a);
+            p.drawPixel(MathUtils.random(s - 1), MathUtils.random(s - 1));
         }
+        return p;
+    }
+
+    private Pixmap makeRiver(int s) {
+        Pixmap p = new Pixmap(s, s, Pixmap.Format.RGBA8888);
+        p.setColor(new Color(0.16f, 0.46f, 0.80f, 1f));
+        p.fill();
         for (int i = 0; i < s * 8; i++) {
-            pm.setColor(0.55f, 0.55f, 0.60f, 0.25f);
-            pm.drawPixel(MathUtils.random(s - 1), MathUtils.random(s - 1));
+            float a = MathUtils.random(0.05f, 0.15f);
+            p.setColor(0.75f, 0.90f, 1f, a);
+            p.drawPixel(MathUtils.random(s - 1), MathUtils.random(s - 1));
         }
-        return pixmapToTexture(pm);
+        return p;
     }
 
-    private Texture makeRiver(int s) {
-        Pixmap pm = new Pixmap(s, s, Pixmap.Format.RGBA8888);
-        for (int y = 0; y < s; y++) {
-            float t = (float) y / (s - 1);
-            pm.setColor(0.15f + 0.05f * t, 0.40f + 0.07f * t, 0.70f + 0.08f * t, 1f);
-            pm.drawLine(0, y, s - 1, y);
+    private Pixmap makeTree(int s) {
+        Pixmap p = new Pixmap(s, s, Pixmap.Format.RGBA8888);
+        // Transparent background
+        p.setColor(new Color(0f, 0f, 0f, 0f));
+        p.fill();
+
+        int cx = s / 2;
+        int cy = s / 2;
+        int trunkW = s / 8;
+        int trunkH = s / 3;
+        int crownR = s / 3;
+
+        // Draw trunk (brown)
+        p.setColor(new Color(0.35f, 0.25f, 0.15f, 1f));
+        p.fillRectangle(cx - trunkW / 2, cy - trunkH / 2, trunkW, trunkH);
+
+        // Draw crown (dark green, roughly circular)
+        p.setColor(new Color(0.1f, 0.4f, 0.15f, 1f));
+        for (int dy = -crownR; dy <= crownR; dy++) {
+            for (int dx = -crownR; dx <= crownR; dx++) {
+                if (dx * dx + dy * dy <= crownR * crownR) {
+                    int px = cx + dx;
+                    int py = cy + trunkH / 2 + dy;
+                    if (px >= 0 && px < s && py >= 0 && py < s) {
+                        p.drawPixel(px, py);
+                    }
+                }
+            }
         }
-        pm.setColor(1f, 1f, 1f, 0.15f);
-        for (int i = 0; i < s / 2; i++)
-            pm.drawPixel(MathUtils.random(s - 1), MathUtils.random(s - 1));
-        return pixmapToTexture(pm);
+
+        // Add some lighter green spots for texture
+        p.setColor(new Color(0.15f, 0.5f, 0.2f, 0.7f));
+        for (int i = 0; i < 20; i++) {
+            int px = cx + MathUtils.random(-crownR / 2, crownR / 2);
+            int py = cy + trunkH / 2 + MathUtils.random(-crownR / 2, crownR / 2);
+            if (px >= 0 && px < s && py >= 0 && py < s) {
+                p.drawPixel(px, py);
+            }
+        }
+
+        return p;
     }
 
-    private Texture makePiece(int s, Color c) {
-        Pixmap pm = new Pixmap(s, s, Pixmap.Format.RGBA8888);
-        pm.setColor(c); pm.fill();
-        pm.setColor(1f, 1f, 1f, 0.10f); pm.fillRectangle(0, s - 3, s, 3);
-        pm.setColor(0f, 0f, 0f, 0.10f); pm.fillRectangle(0, 0, s, 3);
-        return pixmapToTexture(pm);
+    private Pixmap makeRock(int s) {
+        Pixmap p = new Pixmap(s, s, Pixmap.Format.RGBA8888);
+        // Transparent background
+        p.setColor(new Color(0f, 0f, 0f, 0f));
+        p.fill();
+
+        int cx = s / 2;
+        int cy = s / 2;
+        int rockSize = s / 3;
+
+        // Draw rock as irregular grey shape
+        p.setColor(new Color(0.5f, 0.5f, 0.52f, 1f));
+
+        // Draw a rough polygon (simplified)
+        int[] xPoints = {
+            cx - rockSize / 2,
+            cx + rockSize / 2,
+            cx + rockSize / 3,
+            cx - rockSize / 3
+        };
+        int[] yPoints = {
+            cy,
+            cy + rockSize / 4,
+            cy + rockSize / 2,
+            cy + rockSize / 2
+        };
+
+        // Fill the rock shape (simplified filled polygon)
+        for (int y = cy - rockSize / 2; y <= cy + rockSize / 2; y++) {
+            for (int x = cx - rockSize / 2; x <= cx + rockSize / 2; x++) {
+                // Simple circular approximation
+                int dx = x - cx;
+                int dy = y - cy;
+                if (dx * dx + dy * dy <= rockSize * rockSize) {
+                    if (x >= 0 && x < s && y >= 0 && y < s) {
+                        p.drawPixel(x, y);
+                    }
+                }
+            }
+        }
+
+        // Add darker spots for texture
+        p.setColor(new Color(0.4f, 0.4f, 0.42f, 0.8f));
+        for (int i = 0; i < 15; i++) {
+            int px = cx + MathUtils.random(-rockSize / 2, rockSize / 2);
+            int py = cy + MathUtils.random(-rockSize / 2, rockSize / 2);
+            if (px >= 0 && px < s && py >= 0 && py < s) {
+                p.drawPixel(px, py);
+            }
+        }
+
+        // Add lighter highlight
+        p.setColor(new Color(0.65f, 0.65f, 0.67f, 0.6f));
+        for (int i = 0; i < 8; i++) {
+            int px = cx + MathUtils.random(-rockSize / 3, rockSize / 3);
+            int py = cy - rockSize / 4 + MathUtils.random(-2, 2);
+            if (px >= 0 && px < s && py >= 0 && py < s) {
+                p.drawPixel(px, py);
+            }
+        }
+
+        return p;
+    }
+
+    private Texture makePiece(int s, Color base) {
+        Pixmap p = new Pixmap(s, s, Pixmap.Format.RGBA8888);
+        p.setColor(base);
+        p.fill();
+        Texture t = new Texture(p);
+        p.dispose();
+        return t;
     }
 
     private Texture makePieceEdge(int s) {
-        Pixmap pm = new Pixmap(s, s, Pixmap.Format.RGBA8888);
-        pm.setColor(0f, 0f, 0f, 0f); pm.fill();
-        pm.setColor(0f, 0f, 0f, 0.5f);
-        pm.drawRectangle(0, 0, s, s);
-        return pixmapToTexture(pm);
-    }
-
-    private Texture pixmapToTexture(Pixmap pm) {
-        Texture t = new Texture(pm);
-        t.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
-        pm.dispose();
+        Pixmap p = new Pixmap(s, s, Pixmap.Format.RGBA8888);
+        p.setColor(new Color(0f, 0f, 0f, 0.35f));
+        p.drawRectangle(0, 0, s, s);
+        Texture t = new Texture(p);
+        p.dispose();
         return t;
     }
 
@@ -131,6 +223,8 @@ public class Tiles {
         forest.dispose();
         mountain.dispose();
         river.dispose();
+        tree.dispose();
+        rock.dispose();
         piece.dispose();
         pieceEdge.dispose();
     }

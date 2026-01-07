@@ -1,18 +1,24 @@
-// core/src/main/java/com/yassine/mycity/gfx/BoardRenderer.java
 package com.yassine.mycity.gfx;
 
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.yassine.mycity.rules.Building;
 import com.yassine.mycity.rules.Cell;
 import com.yassine.mycity.world.Board;
 import com.yassine.mycity.world.Terrain;
 
 public class BoardRenderer {
+
     private final Board board;
     private final Tiles tiles;
     private final int cell;
+    private float originX = 0f;
+    private float originY = 0f;
+
+    public void setOrigin(float x, float y) {
+        this.originX = x;
+        this.originY = y;
+    }
 
     public BoardRenderer(Board board, Tiles tiles, int cell) {
         this.board = board;
@@ -20,53 +26,74 @@ public class BoardRenderer {
         this.cell = cell;
     }
 
-    /** Assumes batch.begin() is ALREADY active. */
-    public void drawTerrain(SpriteBatch batch) {
+    public void drawTerrain(SpriteBatch batch, float ox, float oy) {
         for (int x = 0; x < board.cols; x++) {
             for (int y = 0; y < board.rows; y++) {
                 Terrain t = board.getTerrain(x, y);
+
                 switch (t) {
-                    case GRASS:    batch.draw(tiles.grass, x*cell, y*cell); break;
-                    case FOREST:   batch.draw(tiles.forest, x*cell, y*cell); break;
-                    case MOUNTAIN: batch.draw(tiles.mountain, x*cell, y*cell); break;
+                    case GRASS:
+                        batch.draw(tiles.grass, originX + x * cell, originY + y * cell);
+                        break;
+                    case FOREST:
+                        batch.draw(tiles.forest, originX + x * cell, originY + y * cell);
+                        break;
+                    case MOUNTAIN:
+                        batch.draw(tiles.mountain, originX + x * cell, originY + y * cell);
+                        break;
                     case RIVER:
-                        // no longer used (river is drawn by RiverRenderer)
-                        batch.draw(tiles.grass, x*cell, y*cell);
+                        batch.draw(tiles.river, originX + x * cell, originY + y * cell);
                         break;
                 }
             }
         }
     }
 
-
-    /** Assumes batch.begin() is ALREADY active. */
-    public void drawPlaced(SpriteBatch batch) {
+    public void drawDecorations(SpriteBatch batch, float ox, float oy) {
         for (int x = 0; x < board.cols; x++) {
             for (int y = 0; y < board.rows; y++) {
-                if (board.isOccupied(x,y)) {
-                    batch.draw(tiles.piece, x*cell, y*cell);
-                    batch.draw(tiles.pieceEdge, x*cell, y*cell);
+                float px = originX + x * cell;
+                float py = originY + y * cell;
+
+                // Draw trees
+                if (board.hasTree(x, y)) {
+                    batch.draw(tiles.tree, px, py);
+                }
+
+                // Draw rocks
+                if (board.hasRock(x, y)) {
+                    batch.draw(tiles.rock, px, py);
                 }
             }
         }
     }
 
-    /** Assumes NO other begin() is active. */
-    // gfx/BoardRenderer.java
-    public void drawGhostFilled(ShapeRenderer sr, Iterable<Cell> cells, boolean ok) {
-        if (ok) sr.setColor(0f, 1f, 0f, 0.25f);
-        else    sr.setColor(1f, 0f, 0f, 0.25f);
-
-        for (Cell c : cells) {
-            sr.rect(c.x() * cell, c.y() * cell, cell, cell);
+    public void drawPlaced(SpriteBatch batch, float ox, float oy) {
+        for (int x = 0; x < board.cols; x++) {
+            for (int y = 0; y < board.rows; y++) {
+                if (board.isOccupied(x, y)) {
+                    float px = originX + x * cell;
+                    float py = originY + y * cell;
+                    batch.draw(tiles.piece, px, py);
+                    batch.draw(tiles.pieceEdge, px, py);
+                }
+            }
         }
     }
 
-    public void drawGhostOutline(ShapeRenderer sr, Iterable<Cell> cells) {
+    // Caller must do sr.begin(Filled) before calling
+    public void drawGhostFilled(ShapeRenderer sr, Iterable<Cell> cells, boolean ok, float ox, float oy) {
+        sr.setColor(ok ? new Color(0f, 1f, 0f, 0.25f) : new Color(1f, 0f, 0f, 0.25f));
+        for (Cell c : cells) {
+            sr.rect(originX + c.x() * cell, originY + c.y() * cell, cell, cell);
+        }
+    }
+
+    // Caller must do sr.begin(Line) before calling
+    public void drawGhostOutline(ShapeRenderer sr, Iterable<Cell> cells, float ox, float oy) {
         sr.setColor(new Color(0f, 0f, 0f, 0.4f));
         for (Cell c : cells) {
-            sr.rect(c.x() * cell, c.y() * cell, cell, cell);
+            sr.rect(originX + c.x() * cell, originY + c.y() * cell, cell, cell);
         }
     }
-
 }

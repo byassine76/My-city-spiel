@@ -2,6 +2,7 @@ package com.yassine.mycity.rules;
 
 import com.yassine.mycity.world.Board;
 import com.yassine.mycity.world.Terrain;
+
 import java.util.List;
 
 public class PlacementValidator {
@@ -11,8 +12,7 @@ public class PlacementValidator {
         OUT_OF_BOUNDS,
         OVERLAP,
         NOT_ON_GRASS,
-        ON_RIVER,
-        CROSSES_RIVER,
+        ON_RIVER_LINE,
         MUST_TOUCH_RIVER_FIRST,
         MUST_TOUCH_EXISTING
     }
@@ -36,30 +36,35 @@ public class PlacementValidator {
 
         List<Cell> cells = piece.transformed(ox, oy, rot, mirrorX);
 
-        // bounds, overlap, terrain
+        // bounds, overlap, terrain + river-line overlap
         for (Cell c : cells) {
             if (!board.isInside(c.x(), c.y()))
                 return Result.fail(FailReason.OUT_OF_BOUNDS);
+
             if (board.isOccupied(c.x(), c.y()))
                 return Result.fail(FailReason.OVERLAP);
 
             Terrain t = board.getTerrain(c.x(), c.y());
             if (t != Terrain.GRASS)
                 return Result.fail(FailReason.NOT_ON_GRASS);
+
+            // Disallow placing a tile where the river LINE actually crosses the cell interior
+            // With your current grid-edge river, this should normally be false.
+            if (board.riverCrossesCellInterior(c.x(), c.y()))
+                return Result.fail(FailReason.ON_RIVER_LINE);
         }
 
-        // First placement must touch river (start zone)
+        // adjacency rules
         if (isFirst) {
             boolean touchesRiver = false;
             for (Cell c : cells) {
-                if (board.isInRiverStartZone(c.x(), c.y())) {
+                if (board.touchesRiverCell(c.x(), c.y())) {
                     touchesRiver = true;
                     break;
                 }
             }
             if (!touchesRiver) return Result.fail(FailReason.MUST_TOUCH_RIVER_FIRST);
         } else {
-            // Must touch existing buildings (normal rule)
             boolean touchesExisting = false;
             for (Cell c : cells) {
                 for (int i = 0; i < N4.length; i++) {
@@ -76,7 +81,6 @@ public class PlacementValidator {
 
         return Result.ok();
     }
-
 
     public static void commit(Board board, Building piece, int ox, int oy,
                               Building.Rotation rot, boolean mirrorX) {

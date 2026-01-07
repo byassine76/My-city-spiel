@@ -11,9 +11,18 @@ public class RiverRenderer {
     private final Board board;
     private final int cell;
 
+    // board origin in pixels (because your board now has padding/sidebar)
+    private float originX = 0f;
+    private float originY = 0f;
+
     public RiverRenderer(Board board, int cell) {
         this.board = board;
         this.cell = cell;
+    }
+
+    public void setOrigin(float originX, float originY) {
+        this.originX = originX;
+        this.originY = originY;
     }
 
     public void draw(ShapeRenderer sr) {
@@ -32,8 +41,8 @@ public class RiverRenderer {
             int[] b = path.get(i + 1);
 
             sr.rectLine(
-                a[0] * cell, a[1] * cell,
-                b[0] * cell, b[1] * cell,
+                originX + a[0] * cell, originY + a[1] * cell,
+                originX + b[0] * cell, originY + b[1] * cell,
                 thick
             );
         }
@@ -45,8 +54,8 @@ public class RiverRenderer {
             int[] b = path.get(i + 1);
 
             sr.rectLine(
-                a[0] * cell, a[1] * cell,
-                b[0] * cell, b[1] * cell,
+                originX + a[0] * cell, originY + a[1] * cell,
+                originX + b[0] * cell, originY + b[1] * cell,
                 highlight
             );
         }

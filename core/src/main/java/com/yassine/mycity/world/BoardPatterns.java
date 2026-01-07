@@ -1,18 +1,24 @@
+
+
 package com.yassine.mycity.world;
 
-import java.util.Random;
+import java.util.ArrayList;
+import java.util.List;
 
 public final class BoardPatterns {
 
     private BoardPatterns() {}
 
+    /**
+     * Creates the EXACT My City board pattern matching the real board.
+     * Grid: 11x11 (columns 0-10, rows 0-10)
+     * Coordinates: x=0 is left, y=0 is bottom
+     */
     public static void paintClassic(Board b, long seed) {
-        int W = b.cols;
-        int H = b.rows;
-        Random rnd = (seed == -1 ? new Random() : new Random(seed));
+        int W = b.cols;  // 11
+        int H = b.rows;  // 11
 
-        // Clear
-        b.clearRiver();
+        // 0) Clear everything
         for (int x = 0; x < W; x++) {
             for (int y = 0; y < H; y++) {
                 b.setTerrain(x, y, Terrain.GRASS);
@@ -22,83 +28,176 @@ public final class BoardPatterns {
             }
         }
 
+        // 1) MOUNTAINS - Exact irregular shape from highlighted image
+        //    Tracing the grey area from your image
+        //    Row by row from bottom (y=0) to top (y=10)
 
-        // Mountains left - Fixed positions
-        int[][] mountainPositions = {
-            {0, 4}, {0, 5}, {0, 6}, {0, 7}, {0, 8}, {1, 6}
-        };
-        for (int[] pos : mountainPositions) {
-            b.setTerrain(pos[0], pos[1], Terrain.MOUNTAIN);
-        }
 
-        // Forest right - Fixed positions
-        int[][] forestPositions = {
-            {7,0}, {8,0}, {9,0}, {10,0},
-            {8,1}, {9,1}, {10,1},
-            {9,2}, {10,2},
-            {9,3}, {10,3},
-            {8,4}, {9,4}, {10,4},
-            {9,5}, {10,5},
-            {9,6}, {10,6},
-            {10,8}, {10,9}
-        };
-        for (int[] pos : forestPositions) {
-            b.setTerrain(pos[0], pos[1], Terrain.FOREST);
-        }
 
-        // River polyline - Fixed path (axis-aligned segments only)
-        // Path: Y=11(X=5) → Y=10(X=5) → Y=9(X=4) → Y=8(X=4) → Y=7(X=3) → 
-        //       Y=6(X=5) → Y=5(X=5) → Y=4(X=5) → Y=3(X=4) → Y=2(X=3) → Y=1(X=2) → Y=0(X=2)
-        int[][] riverPoints = {
-            {5, 11}, // Start top
-            {5, 10},
-            {5, 9},  // Before X changes
-            {4, 9},  // X: 5→4
-            {4, 8},
-            {4, 7},  // Before X changes
-            {3, 7},  // X: 4→3
-            {3, 6},  // Before X changes
-            {4, 6},  // X: 3→4 (intermediate)
-            {5, 6},  // X: 4→5
-            {5, 5},
-            {5, 4},
-            {5, 3},  // Before X changes
-            {4, 3},  // X: 5→4
-            {4, 2},  // Before X changes
-            {3, 2},  // X: 4→3
-            {3, 1},  // Before X changes
-            {2, 1},  // X: 3→2
-            {2, 0}   // End bottom
-        };
-        for (int[] point : riverPoints) {
-            b.addRiverPoint(point[0], point[1]);
-        }
 
-        // build touch zone cells for first placement
-        b.rebuildRiverStartZoneFromPath();
 
-        // Trees - Fixed positions
+        // Row 4
+        b.setTerrain(0, 4, Terrain.MOUNTAIN);
+
+
+        // Row 5
+        b.setTerrain(0, 5, Terrain.MOUNTAIN);
+
+
+        // Row 6
+        b.setTerrain(0, 6, Terrain.MOUNTAIN);
+        b.setTerrain(1, 6, Terrain.MOUNTAIN);
+
+
+
+        // Row 7
+        b.setTerrain(0, 7, Terrain.MOUNTAIN);
+
+
+        // Row 8
+        b.setTerrain(0, 8, Terrain.MOUNTAIN);
+
+
+
+
+
+
+
+        // 2) FOREST - Exact irregular shape from highlighted image
+        //    Tracing the dark green area from your image
+        //    Row by row from bottom (y=0) to top (y=10)
+
+        // Row 0
+        b.setTerrain(10, 0, Terrain.FOREST);
+        b.setTerrain(9, 0, Terrain.FOREST);
+        b.setTerrain(8, 0, Terrain.FOREST);
+        b.setTerrain(7, 0, Terrain.FOREST);
+        // Row 1
+        b.setTerrain(10, 1, Terrain.FOREST);
+        b.setTerrain(9, 1, Terrain.FOREST);
+        b.setTerrain( 8, 1, Terrain.FOREST);
+
+        // Row 2
+        b.setTerrain(10, 2, Terrain.FOREST);
+        b.setTerrain(9, 2, Terrain.FOREST);
+
+        // Row 3
+        b.setTerrain(10, 3, Terrain.FOREST);
+        b.setTerrain(9, 3, Terrain.FOREST);
+
+
+        // Row 4
+        b.setTerrain(10, 4, Terrain.FOREST);
+        b.setTerrain(9, 4, Terrain.FOREST);
+        b.setTerrain(8, 4, Terrain.FOREST);
+
+        // Row 5
+        b.setTerrain(10, 5, Terrain.FOREST);
+        b.setTerrain(9, 5, Terrain.FOREST);
+        b.setTerrain(8, 5, Terrain.FOREST);
+
+        // Row 6
+        b.setTerrain(10, 6, Terrain.FOREST);
+        b.setTerrain(9,  6, Terrain.FOREST);
+
+
+        // Row 7
+
+        // Row 8
+        b.setTerrain(10, 8, Terrain.FOREST);
+
+        // Row 9
+        b.setTerrain(10, 9, Terrain.FOREST);
+
+        // Row 10
+
+
+
+        // 3) RIVER - Exact zigzag path
+        List<int[]> path = new ArrayList<>();
+
+        path.add(new int[]{5, 11});  // Start at top
+        path.add(new int[]{5, 10}); // Curve right
+        path.add(new int[]{5, 9});
+        path.add(new int[]{4, 9});
+        path.add(new int[]{4, 8});   // Curve left
+        path.add(new int[]{4, 7});
+        path.add(new int[]{3, 7});
+        path.add(new int[]{3, 6});   // Curve left
+        path.add(new int[]{4, 6});
+        path.add(new int[]{5, 6});   // Curve right
+        path.add(new int[]{5, 5});
+        path.add(new int[]{5, 4});
+        path.add(new int[]{5, 3});   // Curve left
+        path.add(new int[]{4, 3});
+        path.add(new int[]{4, 2});   // Curve right
+        path.add(new int[]{3, 2});
+        path.add(new int[]{3, 1});
+        path.add(new int[]{2, 1});
+        path.add(new int[]{2, 0});
+
+
+
+        b.setRiverPath(path);
+
+        // 4) TREES - Exact positions
         int[][] treePositions = {
-            {2,3}, {2,10}, {6,2}, {6,7}, {8,9}
+            {2, 10},   // Bottom left
+            {8, 9},   // Left middle-low
+            {6, 7},   // Left middle-high
+            {2, 3},  // Top left
+            {6, 2},   // Right bottom
+
         };
+
         for (int[] pos : treePositions) {
-            if (b.getTerrain(pos[0], pos[1]) == Terrain.GRASS) {
+            if (pos[0] < W && pos[1] < H && b.getTerrain(pos[0], pos[1]) == Terrain.GRASS) {
                 b.setTree(pos[0], pos[1], true);
             }
         }
 
-        // Rocks - Fixed positions
+        // 5) ROCKS - Exact positions
         int[][] rockPositions = {
-            {0,1}, {0,9}, {1,5}, {6,0}, {8,2}, {8,5}, {10,7}, {10,10}
+            {10, 10},   // Left bottom
+            {0, 9},   // Left low
+            {10, 7},   // Left middle-high
+            {1, 5},   // Right bottom
+            {8, 5},   // Right middle
+            {8, 2},
+            {0, 1},
+            {6, 0}// Right top
         };
+
         for (int[] pos : rockPositions) {
-            if (b.getTerrain(pos[0], pos[1]) == Terrain.GRASS) {
+            if (pos[0] < W && pos[1] < H && b.getTerrain(pos[0], pos[1]) == Terrain.GRASS) {
                 b.setRock(pos[0], pos[1], true);
             }
         }
-    }
 
-    private static int clamp(int v, int lo, int hi) {
-        return v < lo ? lo : (v > hi ? hi : v);
+        // 6) Mountain decorations
+        int[][] mountainRocks = {
+            {0, 2}, {1, 4},
+            {0, 6}, {1, 8},
+            {0, 10}
+        };
+
+        for (int[] pos : mountainRocks) {
+            if (pos[0] < W && pos[1] < H && b.getTerrain(pos[0], pos[1]) == Terrain.MOUNTAIN) {
+                b.setRock(pos[0], pos[1], true);
+            }
+        }
+
+        // 7) Forest decorations
+        int[][] forestTrees = {
+            {10, 1}, {9, 3},
+            {8, 5}, {9, 6},
+            {9, 8}, {10, 10}
+        };
+
+        for (int[] pos : forestTrees) {
+            if (pos[0] < W && pos[1] < H && b.getTerrain(pos[0], pos[1]) == Terrain.FOREST) {
+                b.setTree(pos[0], pos[1], true);
+            }
+        }
     }
 }
