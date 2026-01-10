@@ -2,7 +2,6 @@ package com.yassine.mycity.controller;
 
 import com.yassine.mycity.model.GameState;
 import com.yassine.mycity.rules.Building;
-import com.yassine.mycity.rules.Pieces;
 import com.yassine.mycity.rules.PlacementValidator;
 import com.yassine.mycity.world.Board;
 
@@ -29,32 +28,31 @@ public class GameController {
         refreshCheck();
     }
 
+    public void nextPiece() {
+        if (state.phase != GameState.Phase.PLAYING) return;
+
+        state.deckIdx++;
+
+        if (state.deckIdx >= state.deckSize()) {
+            endRound();
+            return;
+        }
+
+        state.current = state.roundDeck.get(state.deckIdx);
+        state.rotation = Building.Rotation.R0;
+        state.mirror = false;
+        refreshCheck();
+    }
+
     public void pass() {
         if (state.phase != GameState.Phase.PLAYING) return;
         state.score -= 1;
         nextPiece();
     }
 
-    public void nextPiece() {
-        if (state.phase != GameState.Phase.PLAYING) return;
-
-        state.deckIdx++;
-
-        if (state.deckIdx >= Pieces.DECK.length) {
-            endRound();
-            return;
-        }
-
-        state.current = Pieces.DECK[state.deckIdx];
-        state.rotation = Building.Rotation.R0;
-        state.mirror = false;
-        refreshCheck();
-    }
-
     public void updateHover(int gx, int gy) {
         if (!state.board.isInside(gx, gy)) {
-            state.hoverX = -1;
-            state.hoverY = -1;
+            state.hoverX = state.hoverY = -1;
             state.lastCheck = new PlacementValidator.Result(false, PlacementValidator.FailReason.OK);
             return;
         }
@@ -76,37 +74,38 @@ public class GameController {
             state.mirror
         );
 
-        state.piecesPlaced++;      // <- make sure this exists
-        state.firstPlacement = false; // optional now, can keep or remove
+        state.firstPlacement = false;
+        state.piecesPlaced++;
         nextPiece();
         return true;
     }
 
-
     public void continueAfterSummary() {
         if (state.phase != GameState.Phase.ROUND_SUMMARY) return;
+
+        // Clear buildings for next round as you requested
+        state.board.clearOccupied();
 
         state.round++;
         state.phase = GameState.Phase.PLAYING;
         state.lastTally = null;
-        state.resetDeck();
+
+        state.startNewRound(42L);
         refreshCheck();
     }
 
     private void refreshCheck() {
         if (state.hoverX >= 0 && state.hoverY >= 0) {
-            boolean isFirst = (state.piecesPlaced == 0); // <- THIS is the key
             state.lastCheck = PlacementValidator.validate(
                 state.board,
                 state.current,
                 state.hoverX, state.hoverY,
                 state.rotation,
                 state.mirror,
-                isFirst
+                state.firstPlacement
             );
         }
     }
-
 
     private void endRound() {
         Board.ScoreTally tally = state.board.tallyScore();
@@ -117,8 +116,8 @@ public class GameController {
 
     private static Building.Rotation nextCW(Building.Rotation r) {
         switch (r) {
-            case R0: return Building.Rotation.R90;
-            case R90: return Building.Rotation.R180;
+            case R0:   return Building.Rotation.R90;
+            case R90:  return Building.Rotation.R180;
             case R180: return Building.Rotation.R270;
             case R270: return Building.Rotation.R0;
         }
@@ -127,10 +126,10 @@ public class GameController {
 
     private static Building.Rotation nextCCW(Building.Rotation r) {
         switch (r) {
-            case R0: return Building.Rotation.R270;
+            case R0:   return Building.Rotation.R270;
             case R270: return Building.Rotation.R180;
             case R180: return Building.Rotation.R90;
-            case R90: return Building.Rotation.R0;
+            case R90:  return Building.Rotation.R0;
         }
         return Building.Rotation.R0;
     }
