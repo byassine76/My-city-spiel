@@ -263,7 +263,7 @@ public class GameScreen implements Screen {
         hudBatch.begin();
         font.setColor(Color.WHITE);
         if (showHelp) {
-            String help = "[Q]/[E]=Rotate  [R]=Mirror  [SPACE]=Next  [P]=Pass(-1)  [H]=Help  Click=Place";
+            String help = "[Q]/[E]=Rotate  [R]=Mirror  [SPACE]=Next  [P]=Pass(-1)  [H]=Help  Click=Place  Enter=Clear Board & Next round & Sum score";
             layout.setText(font, help);
             font.draw(hudBatch, help, boardOx, 22);
         }
