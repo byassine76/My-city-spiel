@@ -1,8 +1,11 @@
 package com.yassine.mycity.gfx;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.yassine.mycity.model.GameState;
+import com.yassine.mycity.rules.Building;
 import com.yassine.mycity.rules.Cell;
 import com.yassine.mycity.world.Board;
 import com.yassine.mycity.world.Terrain;
@@ -26,7 +29,7 @@ public class BoardRenderer {
         this.cell = cell;
     }
 
-    public void drawTerrain(SpriteBatch batch, float ox, float oy) {
+    public void drawTerrain(SpriteBatch batch) {
         for (int x = 0; x < board.cols; x++) {
             for (int y = 0; y < board.rows; y++) {
                 Terrain t = board.getTerrain(x, y);
@@ -49,7 +52,7 @@ public class BoardRenderer {
         }
     }
 
-    public void drawDecorations(SpriteBatch batch, float ox, float oy) {
+    public void drawDecorations(SpriteBatch batch) {
         for (int x = 0; x < board.cols; x++) {
             for (int y = 0; y < board.rows; y++) {
                 float px = originX + x * cell;
@@ -68,30 +71,56 @@ public class BoardRenderer {
         }
     }
 
-    public void drawPlaced(SpriteBatch batch, float ox, float oy) {
-        for (int x = 0; x < board.cols; x++) {
-            for (int y = 0; y < board.rows; y++) {
-                if (board.isOccupied(x, y)) {
-                    float px = originX + x * cell;
-                    float py = originY + y * cell;
-                    batch.draw(tiles.piece, px, py);
-                    batch.draw(tiles.pieceEdge, px, py);
-                }
+    public void drawPlaced(SpriteBatch batch, GameState state) {
+        // Alle platzierten Gebäude zeichnen
+        for (GameState.PlacedBuilding pb : state.placedBuildings) {
+            // Zellen des Gebäudes holen
+            java.util.List<Cell> cells = pb.building.transformed(
+                    pb.x, pb.y, pb.rotation, pb.mirror
+            );
+
+            // Richtige Textur basierend auf der Farbe wählen
+            Texture pieceTexture;
+            switch (pb.building.getColorType()) {
+                case YELLOW:
+                    pieceTexture = tiles.pieceYellow;
+                    break;
+                case RED:
+                    pieceTexture = tiles.pieceRed;
+                    break;
+                case BLUE:
+                default:
+                    pieceTexture = tiles.pieceBlue;
+                    break;
+            }
+
+            // Jede Zelle des Gebäudes zeichnen
+            for (Cell c : cells) {
+                float px = originX + c.x() * cell;
+                float py = originY + c.y() * cell;
+                batch.draw(pieceTexture, px, py);
+                batch.draw(tiles.pieceEdge, px, py);
             }
         }
     }
 
     // Caller must do sr.begin(Filled) before calling
-    public void drawGhostFilled(ShapeRenderer sr, Iterable<Cell> cells, boolean ok, float ox, float oy) {
-        sr.setColor(ok ? new Color(0f, 1f, 0f, 0.25f) : new Color(1f, 0f, 0f, 0.25f));
+    public void drawGhostFilled(ShapeRenderer sr, Iterable<Cell> cells,
+                                Building building, boolean ok) {
+        Color ghostColor = building.getGdxColor();
+        ghostColor.a = ok ? 0.25f : 0.15f; // Transparenz basierend auf Validität
+        sr.setColor(ghostColor);
         for (Cell c : cells) {
             sr.rect(originX + c.x() * cell, originY + c.y() * cell, cell, cell);
         }
     }
 
     // Caller must do sr.begin(Line) before calling
-    public void drawGhostOutline(ShapeRenderer sr, Iterable<Cell> cells, float ox, float oy) {
-        sr.setColor(new Color(0f, 0f, 0f, 0.4f));
+    public void drawGhostOutline(ShapeRenderer sr, Iterable<Cell> cells,
+                                 Building building) {
+        Color outlineColor = building.getGdxColor();
+        outlineColor.a = 0.6f;
+        sr.setColor(outlineColor);
         for (Cell c : cells) {
             sr.rect(originX + c.x() * cell, originY + c.y() * cell, cell, cell);
         }

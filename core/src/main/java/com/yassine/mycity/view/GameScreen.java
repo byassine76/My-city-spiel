@@ -12,7 +12,6 @@ import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Vector3;
-import com.yassine.mycity.MyCityGame;
 import com.yassine.mycity.controller.GameController;
 import com.yassine.mycity.gfx.BoardRenderer;
 import com.yassine.mycity.gfx.RiverRenderer;
@@ -25,8 +24,6 @@ import com.yassine.mycity.world.Board;
 import com.yassine.mycity.world.BoardPatterns;
 
 public class GameScreen implements Screen {
-
-    private final MyCityGame game;
 
     // Render
     private final OrthographicCamera cam;
@@ -60,9 +57,7 @@ public class GameScreen implements Screen {
     private final float boardOx;
     private final float boardOy;
 
-    public GameScreen(MyCityGame game) {
-        this.game = game;
-
+    public GameScreen() {
         board = new Board(boardCols, boardRows, -1);
         BoardPatterns.paintClassic(board, 42L);
 
@@ -176,8 +171,8 @@ public class GameScreen implements Screen {
 
         // 2) Terrain + placed buildings
         worldBatch.begin();
-        boardRenderer.drawTerrain(worldBatch, boardOx, boardOy);
-        boardRenderer.drawPlaced(worldBatch, boardOx, boardOy);
+        boardRenderer.drawTerrain(worldBatch);
+        boardRenderer.drawPlaced(worldBatch, state);
         worldBatch.end();
 
         // 2.5) DRAW RIVER LINE (this was missing!)
@@ -185,21 +180,22 @@ public class GameScreen implements Screen {
 
         // 2.6) Draw trees and rocks on top of terrain
         worldBatch.begin();
-        boardRenderer.drawDecorations(worldBatch, boardOx, boardOy);
+        boardRenderer.drawDecorations(worldBatch);
         worldBatch.end();
 
-        // 3) Ghost preview (green/red)
+        // 3) Ghost preview (in Gebäudefarbe)
         if (state.hoverX >= 0 && state.hoverY >= 0) {
             Iterable<Cell> ghostCells = state.current.transformed(
-                state.hoverX, state.hoverY, state.rotation, state.mirror
+                    state.hoverX, state.hoverY, state.rotation, state.mirror
             );
 
             shapes.begin(ShapeRenderer.ShapeType.Filled);
-            boardRenderer.drawGhostFilled(shapes, ghostCells, state.lastCheck.ok, boardOx, boardOy);
+            boardRenderer.drawGhostFilled(shapes, ghostCells, state.current,
+                    state.lastCheck.ok);
             shapes.end();
 
             shapes.begin(ShapeRenderer.ShapeType.Line);
-            boardRenderer.drawGhostOutline(shapes, ghostCells, boardOx, boardOy);
+            boardRenderer.drawGhostOutline(shapes, ghostCells, state.current);
             shapes.end();
         }
 
@@ -229,10 +225,21 @@ public class GameScreen implements Screen {
         font.draw(hudBatch, "Round: " + state.round, panelX + 12, topY - 30);
         font.draw(hudBatch, "Score: " + state.score, panelX + 12, topY - 55);
         font.draw(hudBatch,
-            "Deck: " + (state.deckIdx + 1) + "/" + Pieces.DECK.length,
-            panelX + 12, topY - 80);
+                "Deck: " + (state.deckIdx + 1) + "/" + Pieces.DECK.length,
+                panelX + 12, topY - 80);
 
         font.draw(hudBatch, "Next piece:", panelX + 12, topY - 115);
+
+        // Gebäudefarbe anzeigen
+        if (state.current != null) {
+            String colorName = "";
+            switch (state.current.getColorType()) {
+                case YELLOW: colorName = "Gelb"; break;
+                case RED: colorName = "Rot"; break;
+                case BLUE: colorName = "Blau"; break;
+            }
+            font.draw(hudBatch, "Farbe: " + colorName, panelX + 12, topY - 140);
+        }
 
         // Next piece preview box
         float boxX = panelX + 12;
@@ -256,7 +263,7 @@ public class GameScreen implements Screen {
         // Draw the preview piece
         Building next = state.nextPiecePreview();
         if (next != null) {
-            drawMiniPiecePreview(next, boxX + 20, boxY + 20, 18);
+            drawMiniPiecePreview(next, boxX + 20, boxY + 20);
         }
 
         // Bottom help text
@@ -270,7 +277,8 @@ public class GameScreen implements Screen {
         hudBatch.end();
     }
 
-    private void drawMiniPiecePreview(Building piece, float px, float py, float mini) {
+    private void drawMiniPiecePreview(Building piece, float px, float py) {
+        final float mini = 18;
         java.util.List<Cell> cells = piece.transformed(0, 0, Building.Rotation.R0, false);
 
         int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE;
@@ -282,8 +290,10 @@ public class GameScreen implements Screen {
             maxY = Math.max(maxY, c.y());
         }
 
+        Color pieceColor = piece.getGdxColor();
+
         shapes.begin(ShapeRenderer.ShapeType.Filled);
-        shapes.setColor(new Color(0.70f, 0.85f, 1f, 1f));
+        shapes.setColor(pieceColor);
         for (Cell c : cells) {
             float x = px + (c.x() - minX) * mini;
             float y = py + (c.y() - minY) * mini;

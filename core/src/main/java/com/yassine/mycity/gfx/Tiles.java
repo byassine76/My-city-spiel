@@ -17,7 +17,10 @@ public class Tiles {
     public final Texture tree;
     public final Texture rock;
 
-    public final Texture piece;
+    // Farbige Gebäude-Texturen
+    public final Texture pieceYellow;
+    public final Texture pieceRed;
+    public final Texture pieceBlue;
     public final Texture pieceEdge;
 
     public Tiles(int size) {
@@ -30,7 +33,10 @@ public class Tiles {
         tree = loadOrGenerate("board/tree.png", makeTree(size));
         rock = loadOrGenerate("board/rock.png", makeRock(size));
 
-        piece = makePiece(size, new Color(0.70f, 0.85f, 1f, 1f));
+        // Erstelle farbige Gebäude-Texturen
+        pieceYellow = makePiece(size, new Color(1f, 0.9f, 0.2f, 1f));   // Gelb
+        pieceRed = makePiece(size, new Color(1f, 0.3f, 0.3f, 1f));     // Rot
+        pieceBlue = makePiece(size, new Color(0.3f, 0.6f, 1f, 1f));    // Blau
         pieceEdge = makePieceEdge(size);
     }
 
@@ -149,20 +155,6 @@ public class Tiles {
         // Draw rock as irregular grey shape
         p.setColor(new Color(0.5f, 0.5f, 0.52f, 1f));
 
-        // Draw a rough polygon (simplified)
-        int[] xPoints = {
-            cx - rockSize / 2,
-            cx + rockSize / 2,
-            cx + rockSize / 3,
-            cx - rockSize / 3
-        };
-        int[] yPoints = {
-            cy,
-            cy + rockSize / 4,
-            cy + rockSize / 2,
-            cy + rockSize / 2
-        };
-
         // Fill the rock shape (simplified filled polygon)
         for (int y = cy - rockSize / 2; y <= cy + rockSize / 2; y++) {
             for (int x = cx - rockSize / 2; x <= cx + rockSize / 2; x++) {
@@ -225,7 +217,9 @@ public class Tiles {
         river.dispose();
         tree.dispose();
         rock.dispose();
-        piece.dispose();
+        pieceYellow.dispose();
+        pieceRed.dispose();
+        pieceBlue.dispose();
         pieceEdge.dispose();
     }
 }
