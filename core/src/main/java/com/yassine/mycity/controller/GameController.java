@@ -67,11 +67,19 @@ public class GameController {
         if (!state.lastCheck.ok) return false;
 
         PlacementValidator.commit(
-            state.board,
-            state.current,
-            state.hoverX, state.hoverY,
-            state.rotation,
-            state.mirror
+                state.board,
+                state.current,
+                state.hoverX, state.hoverY,
+                state.rotation,
+                state.mirror
+        );
+
+        // Gebäude in der Liste speichern
+        state.addPlacedBuilding(
+                state.current,
+                state.hoverX, state.hoverY,
+                state.rotation,
+                state.mirror
         );
 
         state.firstPlacement = false;
@@ -97,12 +105,12 @@ public class GameController {
     private void refreshCheck() {
         if (state.hoverX >= 0 && state.hoverY >= 0) {
             state.lastCheck = PlacementValidator.validate(
-                state.board,
-                state.current,
-                state.hoverX, state.hoverY,
-                state.rotation,
-                state.mirror,
-                state.firstPlacement
+                    state.board,
+                    state.current,
+                    state.hoverX, state.hoverY,
+                    state.rotation,
+                    state.mirror,
+                    state.firstPlacement
             );
         }
     }

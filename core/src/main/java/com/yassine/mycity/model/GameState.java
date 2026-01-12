@@ -28,7 +28,7 @@ public class GameState {
     public int hoverX = -1;
     public int hoverY = -1;
     public PlacementValidator.Result lastCheck =
-        new PlacementValidator.Result(false, PlacementValidator.FailReason.OK);
+            new PlacementValidator.Result(false, PlacementValidator.FailReason.OK);
 
     // Meta
     public boolean firstPlacement = true;
@@ -39,6 +39,27 @@ public class GameState {
 
     // Summary
     public Board.ScoreTally lastTally = null;
+
+    // Platzierte Gebäude speichern
+    public final List<PlacedBuilding> placedBuildings = new ArrayList<>();
+
+    // Innere Klasse für platzierte Gebäude
+    public static class PlacedBuilding {
+        public final Building building;
+        public final int x;
+        public final int y;
+        public final Building.Rotation rotation;
+        public final boolean mirror;
+
+        public PlacedBuilding(Building building, int x, int y,
+                              Building.Rotation rotation, boolean mirror) {
+            this.building = building;
+            this.x = x;
+            this.y = y;
+            this.rotation = rotation;
+            this.mirror = mirror;
+        }
+    }
 
     public GameState(Board board) {
         this.board = board;
@@ -60,6 +81,9 @@ public class GameState {
 
         firstPlacement = true;
         piecesPlaced = 0;
+
+        // Platzierte Gebäude zurücksetzen
+        placedBuildings.clear();
     }
 
     public boolean hasNextPiece() {
@@ -73,5 +97,11 @@ public class GameState {
 
     public int deckSize() {
         return roundDeck.size();
+    }
+
+    // Gebäude als platziert speichern
+    public void addPlacedBuilding(Building building, int x, int y,
+                                  Building.Rotation rotation, boolean mirror) {
+        placedBuildings.add(new PlacedBuilding(building, x, y, rotation, mirror));
     }
 }
