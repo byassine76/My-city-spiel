@@ -46,21 +46,8 @@ public class GameController {
 
     public void pass() {
         if (state.phase != GameState.Phase.PLAYING) return;
-
-        if (state.score <= 0) {
-            endForPlayer();
-            return;
-        }
-
         state.score -= 1;
         nextPiece();
-    }
-
-
-    public void endForPlayer() {
-        if (state.phase != GameState.Phase.PLAYING) return;
-
-        endRound();
     }
 
     public void updateHover(int gx, int gy) {
@@ -96,6 +83,7 @@ public class GameController {
     public void continueAfterSummary() {
         if (state.phase != GameState.Phase.ROUND_SUMMARY) return;
 
+        // Clear buildings for next round as you requested
         state.board.clearOccupied();
 
         state.round++;
