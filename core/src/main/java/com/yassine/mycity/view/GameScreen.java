@@ -7,6 +7,7 @@ import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
@@ -32,6 +33,9 @@ public class GameScreen implements Screen {
     private final SpriteBatch hudBatch;
     private final BitmapFont font;
     private final GlyphLayout layout = new GlyphLayout();
+
+    // Logo
+    private Texture logoTexture;
 
     // Board
     private final int cell = 48;
@@ -74,6 +78,14 @@ public class GameScreen implements Screen {
         font = new BitmapFont();
         font.setColor(Color.WHITE);
 
+        // Load logo - place your logo.png in the assets folder
+        try {
+            logoTexture = new Texture(Gdx.files.internal("logoo.png"));
+        } catch (Exception e) {
+            System.out.println("Logo not found, continuing without logo");
+            logoTexture = null;
+        }
+
         // Board placed inside a beige padding, plus right panel
         boardOx = framePad;
         boardOy = framePad;
@@ -101,7 +113,6 @@ public class GameScreen implements Screen {
                     case Input.Keys.Q: controller.rotateCCW(); return true;
                     case Input.Keys.E: controller.rotateCW(); return true;
                     case Input.Keys.R: controller.toggleMirror(); return true;
-                    case Input.Keys.SPACE: controller.nextPiece(); return true;
                     case Input.Keys.P: controller.pass(); return true;
                     case Input.Keys.H: showHelp = !showHelp; return true;
                 }
@@ -175,7 +186,7 @@ public class GameScreen implements Screen {
         boardRenderer.drawPlaced(worldBatch, state);
         worldBatch.end();
 
-        // 2.5) DRAW RIVER LINE (this was missing!)
+        // 2.5) DRAW RIVER LINE
         riverRenderer.draw(shapes);
 
         // 2.6) Draw trees and rocks on top of terrain
@@ -186,12 +197,12 @@ public class GameScreen implements Screen {
         // 3) Ghost preview (in Gebäudefarbe)
         if (state.hoverX >= 0 && state.hoverY >= 0) {
             Iterable<Cell> ghostCells = state.current.transformed(
-                    state.hoverX, state.hoverY, state.rotation, state.mirror
+                state.hoverX, state.hoverY, state.rotation, state.mirror
             );
 
             shapes.begin(ShapeRenderer.ShapeType.Filled);
             boardRenderer.drawGhostFilled(shapes, ghostCells, state.current,
-                    state.lastCheck.ok);
+                state.lastCheck.ok);
             shapes.end();
 
             shapes.begin(ShapeRenderer.ShapeType.Line);
@@ -217,33 +228,48 @@ public class GameScreen implements Screen {
 
         float topY = boardOy + boardH + 15;
 
+        // Draw logo at the top if available
+        float logoHeight = 0;
+        if (logoTexture != null) {
+            // Logo dimensions - adjusted for the round coin logo
+            float logoSize = 100; // Square size for the round coin
+            float logoX = panelX + (panelW - 60 - logoSize) / 2; // Center horizontally
+            float logoY = topY - logoSize - 5; // Position at top with small padding
+
+            hudBatch.draw(logoTexture, logoX, logoY, logoSize, logoSize);
+            logoHeight = logoSize + 15; // Logo height + spacing
+        }
+
+        // Adjust text position to be below logo
+        float textStartY = topY - logoHeight - 10;
+
         String title = "My City";
         font.setColor(Color.BLACK);
-        font.draw(hudBatch, title, panelX + 12, topY);
+        font.draw(hudBatch, title, panelX + 12, textStartY);
 
         font.setColor(Color.BLACK);
-        font.draw(hudBatch, "Round: " + state.round, panelX + 12, topY - 30);
-        font.draw(hudBatch, "Score: " + state.score, panelX + 12, topY - 55);
+        font.draw(hudBatch, "Episode: " + state.round, panelX + 12, textStartY - 30);
+        font.draw(hudBatch, "Score: " + state.score, panelX + 12, textStartY - 55);
         font.draw(hudBatch,
-                "Deck: " + (state.deckIdx + 1) + "/" + Pieces.DECK.length,
-                panelX + 12, topY - 80);
+            "Deck: " + (state.deckIdx + 1) + "/" + Pieces.DECK.length,
+            panelX + 12, textStartY - 80);
 
-        font.draw(hudBatch, "Next piece:", panelX + 12, topY - 115);
+        font.draw(hudBatch, "Next piece:", panelX + 12, textStartY - 115);
 
         // Gebäudefarbe anzeigen
         if (state.current != null) {
             String colorName = "";
             switch (state.current.getColorType()) {
-                case YELLOW: colorName = "Gelb"; break;
-                case RED: colorName = "Rot"; break;
-                case BLUE: colorName = "Blau"; break;
+                case YELLOW: colorName = "Yellow"; break;
+                case RED: colorName = "Red"; break;
+                case BLUE: colorName = "Blue"; break;
             }
-            font.draw(hudBatch, "Farbe: " + colorName, panelX + 12, topY - 140);
+            font.draw(hudBatch, "Color: " + colorName, panelX + 12, textStartY - 140);
         }
 
         // Next piece preview box
         float boxX = panelX + 12;
-        float boxY = topY - 260;
+        float boxY = textStartY - 260;
         float boxW = 160;
         float boxH = 130;
 
@@ -270,7 +296,7 @@ public class GameScreen implements Screen {
         hudBatch.begin();
         font.setColor(Color.WHITE);
         if (showHelp) {
-            String help = "[Q]/[E]=Rotate  [R]=Mirror  [SPACE]=Next  [P]=Pass(-1)  [H]=Help  Click=Place  Enter=Clear Board & Next round & Sum score";
+            String help = "[Q]/[E]=Rotate  [R]=Mirror  [P]=Pass(-1)  [H]=Hide/Show Help  Click=Place  Enter=Clear Board & Next round";
             layout.setText(font, help);
             font.draw(hudBatch, help, boardOx, 22);
         }
@@ -324,5 +350,8 @@ public class GameScreen implements Screen {
         shapes.dispose();
         tiles.dispose();
         font.dispose();
+        if (logoTexture != null) {
+            logoTexture.dispose();
+        }
     }
 }

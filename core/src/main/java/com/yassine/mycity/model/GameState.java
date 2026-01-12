@@ -33,7 +33,7 @@ public class GameState {
     // Meta
     public boolean firstPlacement = true;
     public int piecesPlaced = 0;
-    public int score = 0;
+    public int score = 10;
     public int round = 1;
     public Phase phase = Phase.PLAYING;
 
