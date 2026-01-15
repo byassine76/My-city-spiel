@@ -1,5 +1,3 @@
-
-
 package com.yassine.mycity.world;
 
 import java.util.ArrayList;
@@ -28,45 +26,24 @@ public final class BoardPatterns {
             }
         }
 
-        // 1) MOUNTAINS - Exact irregular shape from highlighted image
-        //    Tracing the grey area from your image
-        //    Row by row from bottom (y=0) to top (y=10)
-
-
-
-
-
+        // 1) MOUNTAINS - Original kleinere Form
         // Row 4
         b.setTerrain(0, 4, Terrain.MOUNTAIN);
 
-
         // Row 5
         b.setTerrain(0, 5, Terrain.MOUNTAIN);
-
 
         // Row 6
         b.setTerrain(0, 6, Terrain.MOUNTAIN);
         b.setTerrain(1, 6, Terrain.MOUNTAIN);
 
-
-
         // Row 7
         b.setTerrain(0, 7, Terrain.MOUNTAIN);
-
 
         // Row 8
         b.setTerrain(0, 8, Terrain.MOUNTAIN);
 
-
-
-
-
-
-
-        // 2) FOREST - Exact irregular shape from highlighted image
-        //    Tracing the dark green area from your image
-        //    Row by row from bottom (y=0) to top (y=10)
-
+        // 2) FOREST - Original kleinere Form
         // Row 0
         b.setTerrain(10, 0, Terrain.FOREST);
         b.setTerrain(9, 0, Terrain.FOREST);
@@ -75,7 +52,7 @@ public final class BoardPatterns {
         // Row 1
         b.setTerrain(10, 1, Terrain.FOREST);
         b.setTerrain(9, 1, Terrain.FOREST);
-        b.setTerrain( 8, 1, Terrain.FOREST);
+        b.setTerrain(8, 1, Terrain.FOREST);
 
         // Row 2
         b.setTerrain(10, 2, Terrain.FOREST);
@@ -84,7 +61,6 @@ public final class BoardPatterns {
         // Row 3
         b.setTerrain(10, 3, Terrain.FOREST);
         b.setTerrain(9, 3, Terrain.FOREST);
-
 
         // Row 4
         b.setTerrain(10, 4, Terrain.FOREST);
@@ -100,8 +76,8 @@ public final class BoardPatterns {
         b.setTerrain(10, 6, Terrain.FOREST);
         b.setTerrain(9,  6, Terrain.FOREST);
 
-
         // Row 7
+        // Keine Wälder in Row 7
 
         // Row 8
         b.setTerrain(10, 8, Terrain.FOREST);
@@ -110,8 +86,7 @@ public final class BoardPatterns {
         b.setTerrain(10, 9, Terrain.FOREST);
 
         // Row 10
-
-
+        // Keine Wälder in Row 10
 
         // 3) RIVER - Exact zigzag path
         List<int[]> path = new ArrayList<>();
@@ -136,8 +111,6 @@ public final class BoardPatterns {
         path.add(new int[]{2, 1});
         path.add(new int[]{2, 0});
 
-
-
         b.setRiverPath(path);
 
         // 4) TREES - Exact positions
@@ -147,7 +120,6 @@ public final class BoardPatterns {
             {6, 7},   // Left middle-high
             {2, 3},  // Top left
             {6, 2},   // Right bottom
-
         };
 
         for (int[] pos : treePositions) {
@@ -165,7 +137,7 @@ public final class BoardPatterns {
             {8, 5},   // Right middle
             {8, 2},
             {0, 1},
-            {6, 0}// Right top
+            {6, 0} // Right top
         };
 
         for (int[] pos : rockPositions) {

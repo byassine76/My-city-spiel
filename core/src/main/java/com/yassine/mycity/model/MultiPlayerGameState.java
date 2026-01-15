@@ -4,10 +4,7 @@ import com.yassine.mycity.rules.Building;
 import com.yassine.mycity.rules.Pieces;
 import com.yassine.mycity.rules.PlacementValidator;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 
 public class MultiPlayerGameState {
 
@@ -31,13 +28,16 @@ public class MultiPlayerGameState {
         new PlacementValidator.Result(false, PlacementValidator.FailReason.OK);
 
     // Meta
-    public boolean firstPlacement = true;
     public int piecesPlaced = 0;
     public int round = 1;
     public Phase phase = Phase.PLAYING;
 
     // Summary
     public List<Player> lastTallyPlayers = new ArrayList<>();
+
+    // Track building placements per player
+    private Map<Player, Integer> piecesPlacedByPlayer = new HashMap<>();
+    private boolean[] hasPlacedCurrentPiece;
 
     // Platzierte Gebäude speichern - jetzt pro Spieler
     public static class PlacedBuilding {
@@ -63,6 +63,10 @@ public class MultiPlayerGameState {
 
     public MultiPlayerGameState(List<Player> players) {
         this.players.addAll(players);
+        this.hasPlacedCurrentPiece = new boolean[players.size()];
+        for (Player player : players) {
+            piecesPlacedByPlayer.put(player, 0);
+        }
         startNewRound(System.currentTimeMillis());
     }
 
@@ -85,9 +89,14 @@ public class MultiPlayerGameState {
         rotation = Building.Rotation.R0;
         mirror = false;
 
-        firstPlacement = true;
         piecesPlaced = 0;
         currentPlayerIndex = 0;
+
+        // Reset für alle Spieler
+        Arrays.fill(hasPlacedCurrentPiece, false);
+        for (Player player : players) {
+            piecesPlacedByPlayer.put(player, 0);
+        }
 
         // Alle platzierte Gebäude zurücksetzen
         allPlacedBuildings.clear();
@@ -95,9 +104,11 @@ public class MultiPlayerGameState {
             player.board.clearOccupied();
         }
 
-        // ID mit Getter zugreifen statt direkt
+        // Phase auf PLAYING setzen
+        phase = Phase.PLAYING;
+
         System.out.println("New round started. First piece: " + current.getId());
-        System.out.println("Deck shuffled with seed: " + (seed == -1 ? "RANDOM" : seed));
+        System.out.println("Players placed reset to 0");
     }
 
     public Player getCurrentPlayer() {
@@ -121,15 +132,53 @@ public class MultiPlayerGameState {
     public void addPlacedBuilding(Building building, int x, int y,
                                   Building.Rotation rotation, boolean mirror, String playerColor) {
         allPlacedBuildings.add(new PlacedBuilding(building, x, y, rotation, mirror, playerColor));
+        System.out.println("Building placed: " + building.getId() + " at (" + x + "," + y + ") for player " + playerColor);
     }
 
     // Zum nächsten Spieler wechseln
     public void nextPlayer() {
         currentPlayerIndex = (currentPlayerIndex + 1) % players.size();
-        firstPlacement = true;
+
+        // Hover und Check zurücksetzen
+        hoverX = hoverY = -1;
+        lastCheck = new PlacementValidator.Result(false, PlacementValidator.FailReason.OK);
 
         System.out.println("Switched to player: " + currentPlayerIndex +
             " (" + players.get(currentPlayerIndex).name + ")");
+    }
+
+    // Mark player as having placed current piece
+    public void markPlayerHasPlaced(Player player) {
+        int playerIndex = players.indexOf(player);
+        if (playerIndex >= 0) {
+            hasPlacedCurrentPiece[playerIndex] = true;
+            // Increment total pieces placed by this player
+            piecesPlacedByPlayer.put(player, piecesPlacedByPlayer.get(player) + 1);
+        }
+    }
+
+    // Check if all players have placed current piece
+    public boolean haveAllPlayersPlacedCurrentPiece() {
+        for (boolean placed : hasPlacedCurrentPiece) {
+            if (!placed) return false;
+        }
+        return true;
+    }
+
+    // Reset placement tracking for new piece
+    public void resetPlacementForNewPiece() {
+        Arrays.fill(hasPlacedCurrentPiece, false);
+    }
+
+    // Check if this is first placement for current piece for this player
+    public boolean isFirstPlacementForCurrentPiece(Player player) {
+        int playerIndex = players.indexOf(player);
+        return playerIndex >= 0 && !hasPlacedCurrentPiece[playerIndex];
+    }
+
+    // Check if player has placed ANY pieces in this round
+    public boolean hasPlayerPlacedAnyPieces(Player player) {
+        return piecesPlacedByPlayer.get(player) > 0;
     }
 
     // Prüfen ob Runde vorbei ist

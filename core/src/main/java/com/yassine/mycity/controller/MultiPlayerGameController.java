@@ -44,6 +44,10 @@ public class MultiPlayerGameController {
         state.current = state.roundDeck.get(state.deckIdx);
         state.rotation = Building.Rotation.R0;
         state.mirror = false;
+
+        // Reset placement tracking for new piece
+        state.resetPlacementForNewPiece();
+
         refreshCheck();
     }
 
@@ -58,10 +62,22 @@ public class MultiPlayerGameController {
 
         currentPlayer.score -= 1;
 
+        // Mark that this player has passed on this piece
+        state.markPlayerHasPlaced(currentPlayer);
+
+        // Zum nächsten Spieler wechseln
         state.nextPlayer();
-        state.firstPlacement = true;
-        state.hoverX = state.hoverY = -1;
-        state.lastCheck = new PlacementValidator.Result(false, PlacementValidator.FailReason.OK);
+
+        // WICHTIG: Prüfen, ob alle Spieler diese Runde behandelt haben
+        // (entweder platziert oder passed)
+        if (state.haveAllPlayersPlacedCurrentPiece()) {
+            // Wenn alle Spieler behandelt haben, erst DANN zum nächsten Gebäude
+            nextPiece();
+        } else {
+            // Wenn nicht alle Spieler behandelt haben, einfach nur zum nächsten Spieler wechseln
+            // Das Gebäude bleibt gleich für die anderen Spieler
+            refreshCheck();
+        }
 
         System.out.println("Pass: Player switched to " + state.currentPlayerIndex);
     }
@@ -70,7 +86,6 @@ public class MultiPlayerGameController {
         if (state.phase != MultiPlayerGameState.Phase.PLAYING) return;
 
         state.nextPlayer();
-        state.firstPlacement = true;
         state.hoverX = state.hoverY = -1;
         state.lastCheck = new PlacementValidator.Result(false, PlacementValidator.FailReason.OK);
 
@@ -112,13 +127,18 @@ public class MultiPlayerGameController {
             currentPlayer.color
         );
 
-        state.firstPlacement = false;
+        // Mark player as having placed this piece
+        state.markPlayerHasPlaced(currentPlayer);
         state.piecesPlaced++;
 
+        // Zum nächsten Spieler wechseln
         state.nextPlayer();
 
-        if (state.isRoundOver()) {
-            endRound();
+        // Wenn alle Spieler dieses Gebäude behandelt haben, nächstes Gebäude
+        if (state.haveAllPlayersPlacedCurrentPiece()) {
+            nextPiece();
+        } else {
+            refreshCheck();
         }
 
         System.out.println("Piece placed. Next player: " + state.currentPlayerIndex);
@@ -139,14 +159,26 @@ public class MultiPlayerGameController {
     private void refreshCheck() {
         if (state.hoverX >= 0 && state.hoverY >= 0) {
             Player currentPlayer = state.getCurrentPlayer();
+
+            // WICHTIG: RICHTIGE LOGIK HIER
+            // Wenn der Spieler NOCH KEINE Gebäude in dieser Runde platziert hat, muss er am Wasser sein
+            // Wenn er bereits Gebäude platziert hat, muss er an ein bestehendes Gebäude angrenzen
+            boolean isFirstPlacementForThisPlayer = !state.hasPlayerPlacedAnyPieces(currentPlayer);
+
             state.lastCheck = PlacementValidator.validate(
                 currentPlayer.board,
                 state.current,
                 state.hoverX, state.hoverY,
                 state.rotation,
                 state.mirror,
-                state.firstPlacement
+                isFirstPlacementForThisPlayer
             );
+
+            // Debug-Ausgabe
+            if (!state.lastCheck.ok) {
+                System.out.println("Placement failed: " + state.lastCheck.reason +
+                    " (First placement for player: " + isFirstPlacementForThisPlayer + ")");
+            }
         }
     }
 
@@ -154,6 +186,7 @@ public class MultiPlayerGameController {
         for (Player player : state.players) {
             Board.ScoreTally tally = player.board.tallyScore();
             player.score += tally.total();
+            System.out.println(player.name + " scored " + tally.total() + " points. Total: " + player.score);
         }
 
         state.lastTallyPlayers = new ArrayList<>(state.players);

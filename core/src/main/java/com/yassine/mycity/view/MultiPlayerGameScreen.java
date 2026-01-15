@@ -144,8 +144,6 @@ public class MultiPlayerGameScreen implements Screen {
 
     private void updateBoardForCurrentPlayer() {
         Player currentPlayer = state.getCurrentPlayer();
-
-        // Verwende die setBoard-Methode statt BoardRenderer neu zu erstellen
         boardRenderer.setBoard(currentPlayer.board);
         riverRenderer.setBoard(currentPlayer.board);
     }
@@ -182,6 +180,7 @@ public class MultiPlayerGameScreen implements Screen {
 
         shapes.end();
 
+        // WICHTIG: Board für aktuellen Spieler aktualisieren VOR dem Rendern
         updateBoardForCurrentPlayer();
 
         worldBatch.begin();
@@ -280,12 +279,20 @@ public class MultiPlayerGameScreen implements Screen {
         font.draw(hudBatch, "Deck: " + (state.deckIdx + 1) + "/" + Pieces.DECK.length,
             panelX + 12, textStartY - 90);
 
+        // PUNKTE ALLER SPIELER ANZEIGEN
+        font.setColor(Color.BLACK);
         font.draw(hudBatch, "Scores:", panelX + 12, textStartY - 130);
         float scoreY = textStartY - 155;
         for (Player player : state.players) {
             Color playerColor = getPlayerColor(player.color);
-            font.setColor(playerColor);
             String playerScore = player.name + ": " + player.score + " pts";
+
+            // Schatten für bessere Lesbarkeit
+            font.setColor(Color.BLACK);
+            font.draw(hudBatch, playerScore, panelX + 12 + 1, scoreY - 1);
+
+            // Text in Spielerfarbe
+            font.setColor(playerColor);
             font.draw(hudBatch, playerScore, panelX + 12, scoreY);
             scoreY -= 25;
         }
@@ -301,8 +308,9 @@ public class MultiPlayerGameScreen implements Screen {
             font.draw(hudBatch, "Piece Color: " + colorName, panelX + 12, scoreY - 20);
         }
 
+        // Vorschau-Box an unteren Rand des Panels verschieben
         float boxX = panelX + 12;
-        float boxY = scoreY - 100;
+        float boxY = panelY + 20;  // Unterer Rand des Panels
         float boxW = 160;
         float boxH = 130;
 
@@ -323,14 +331,60 @@ public class MultiPlayerGameScreen implements Screen {
             drawMiniPiecePreview(next, boxX + 20, boxY + 20);
         }
 
-        hudBatch.begin();
-        font.setColor(Color.WHITE);
-        if (showHelp) {
-            String help = "[Q]/[E]=Rotate  [R]=Mirror  [P]=Pass(-1)  [H]=Hide/Show Help  [ESC]=Back to Setup  Click=Place  Enter=Next round";
-            layout.setText(font, help);
-            font.draw(hudBatch, help, boardOx, 22);
+        // Hilfe nur während des Spielens anzeigen
+        if (state.phase == MultiPlayerGameState.Phase.PLAYING) {
+            hudBatch.begin();
+            font.setColor(Color.WHITE);
+            if (showHelp) {
+                String help = "[Q]/[E]=Rotate  [R]=Mirror  [P]=Pass(-1)  [H]=Hide/Show Help  [ESC]=Back to Setup  Click=Place  Enter=Next round";
+                layout.setText(font, help);
+                font.draw(hudBatch, help, boardOx, 22);
+            }
+            hudBatch.end();
         }
-        hudBatch.end();
+
+        // RUNDEN-ZUSAMMENFASSUNG ANZEIGEN
+        if (state.phase == MultiPlayerGameState.Phase.ROUND_SUMMARY) {
+            // Overlay
+            shapes.begin(ShapeRenderer.ShapeType.Filled);
+            shapes.setColor(0, 0, 0, 0.7f);
+            shapes.rect(0, 0, cam.viewportWidth, cam.viewportHeight);
+            shapes.end();
+
+            hudBatch.begin();
+
+            // Titel
+            font.setColor(Color.WHITE);
+            font.getData().setScale(2.0f);
+            String summaryTitle = "Round " + (state.round - 1) + " Summary";
+            layout.setText(font, summaryTitle);
+            float titleX = cam.viewportWidth / 2 - layout.width / 2;
+            float titleY = cam.viewportHeight - 150;
+            font.draw(hudBatch, summaryTitle, titleX, titleY);
+            font.getData().setScale(1.0f);
+
+            // Spieler-Punkte
+            float startY = titleY - 100;
+            for (int i = 0; i < state.players.size(); i++) {
+                Player player = state.players.get(i);
+                font.setColor(getPlayerColor(player.color));
+                String playerSummary = player.name + ": " + player.score + " points";
+                layout.setText(font, playerSummary);
+                float x = cam.viewportWidth / 2 - layout.width / 2;
+                float y = startY - i * 40;
+                font.draw(hudBatch, playerSummary, x, y);
+            }
+
+            // Anleitung
+            font.setColor(Color.YELLOW);
+            String continueText = "Press ENTER to start next round";
+            layout.setText(font, continueText);
+            float continueX = cam.viewportWidth / 2 - layout.width / 2;
+            float continueY = startY - state.players.size() * 40 - 30;
+            font.draw(hudBatch, continueText, continueX, continueY);
+
+            hudBatch.end();
+        }
     }
 
     private Color getPlayerColor(String colorName) {

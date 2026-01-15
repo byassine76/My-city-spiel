@@ -39,7 +39,7 @@ public class PlacementValidator {
                                   int ox, int oy,
                                   Building.Rotation rot,
                                   boolean mirrorX,
-                                  boolean isFirst) {
+                                  boolean isFirstPlacementForPlayer) {
 
         List<Cell> cells = piece.transformed(ox, oy, rot, mirrorX);
 
@@ -130,10 +130,9 @@ public class PlacementValidator {
         }
 
         // ---- Adjacency rules ----
-        if (isFirst) {
+        if (isFirstPlacementForPlayer) {
             // first placement MUST touch the river line (not river tiles)
             if (!touchesRiverLine) return Result.fail(FailReason.MUST_TOUCH_RIVER_FIRST);
-
         } else {
             boolean touchesExisting = false;
             for (Cell c : cells) {
