@@ -8,12 +8,15 @@ import java.util.List;
 
 public class RiverRenderer {
 
-    private final Board board;
+    private Board board;
     private final int cell;
 
-    // board origin in pixels (because your board now has padding/sidebar)
     private float originX = 0f;
     private float originY = 0f;
+
+    public void setBoard(Board board) {
+        this.board = board;
+    }
 
     public RiverRenderer(Board board, int cell) {
         this.board = board;

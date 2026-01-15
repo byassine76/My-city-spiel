@@ -19,6 +19,11 @@ public class Building {
         this.shape = shape;
     }
 
+    // Getter für ID hinzugefügt
+    public String getId() {
+        return id;
+    }
+
     // Farbbestimmung anhand der ID
     public ColorType getColorType() {
         if (id == null || id.isEmpty()) return ColorType.BLUE;
@@ -56,7 +61,7 @@ public class Building {
                 case R0:   rx = x;   ry = y;   break;
                 case R90:  rx = -y;  ry = x;   break;
                 case R180: rx = -x;  ry = -y;  break;
-                case R270: rx = y;   ry = -x;  break;
+                case R270: rx = y;   ry = -x;   break;
                 default:   rx = x;   ry = y;   break;
             }
 
