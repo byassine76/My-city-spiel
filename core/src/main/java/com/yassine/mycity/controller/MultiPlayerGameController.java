@@ -56,26 +56,29 @@ public class MultiPlayerGameController {
 
         Player currentPlayer = state.getCurrentPlayer();
         if (currentPlayer.score <= 0) {
+            // Wichtig: Spieler als "behandelt" markieren, bevor er ausscheidet
+            state.markPlayerHasPlaced(currentPlayer);
             endForPlayer();
+
+            // Nach dem Ausscheiden prüfen, ob alle Spieler dieses Gebäude behandelt haben
+            if (state.haveAllPlayersPlacedCurrentPiece()) {
+                nextPiece();
+            }
             return;
         }
 
         currentPlayer.score -= 1;
 
-        // Mark that this player has passed on this piece
+        // Mark player as having placed this piece
         state.markPlayerHasPlaced(currentPlayer);
 
         // Zum nächsten Spieler wechseln
         state.nextPlayer();
 
-        // WICHTIG: Prüfen, ob alle Spieler diese Runde behandelt haben
-        // (entweder platziert oder passed)
+        // Prüfen, ob alle Spieler dieses Gebäude behandelt haben
         if (state.haveAllPlayersPlacedCurrentPiece()) {
-            // Wenn alle Spieler behandelt haben, erst DANN zum nächsten Gebäude
             nextPiece();
         } else {
-            // Wenn nicht alle Spieler behandelt haben, einfach nur zum nächsten Spieler wechseln
-            // Das Gebäude bleibt gleich für die anderen Spieler
             refreshCheck();
         }
 
