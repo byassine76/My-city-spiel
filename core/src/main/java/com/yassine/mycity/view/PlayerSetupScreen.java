@@ -14,6 +14,7 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.yassine.mycity.MyCityGame;
 import com.yassine.mycity.model.Player;
 
+import java.security.PrivateKey;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -22,6 +23,8 @@ public class PlayerSetupScreen implements Screen {
     private final MyCityGame game;
     private Stage stage;
     private Skin skin;
+    Color BEIGE = new Color(219f / 255f, 204f / 255f, 170f / 255f, 1f);
+    Color Brown = new Color(76f / 255f, 56f / 255f, 35f / 255f, 1f);
 
     private int playerCount = 2;
     private int activeIndex = 0;
@@ -38,9 +41,11 @@ public class PlayerSetupScreen implements Screen {
     private TextField nameField;
     private TextButton startButton;
 
+
     public PlayerSetupScreen(MyCityGame game) {
         this.game = game;
     }
+
 
     // -------------------------------------------------------------------------
 
@@ -59,7 +64,7 @@ public class PlayerSetupScreen implements Screen {
         card.setBackground("panel");
         card.pad(30);
 
-        root.add(card).width(520);
+        root.add(card).width(1920).height(1080);
 
         // ---------------- LOGO ----------------
         try {
@@ -88,7 +93,11 @@ public class PlayerSetupScreen implements Screen {
 
         for (int i = 1; i <= 4; i++) {
             TextButton btn = new TextButton(i + " Players", skin);
+
             countButtons[i - 1] = btn;
+            btn.setColor(BEIGE);
+
+
 
             group.add(btn);
             card.add(btn).width(240).height(44).padBottom(8);
@@ -103,14 +112,17 @@ public class PlayerSetupScreen implements Screen {
             playerLabels[i] = new Label("", skin);
             playerLabels[i].setAlignment(Align.center);
             card.add(playerLabels[i]).padBottom(6);
+
             card.row();
         }
 
+
         // ---------------- NAME INPUT ----------------
         nameField = new TextField("", skin);
-        nameField.setMessageText("Enter player name...");
+        nameField.setMessageText(" Enter player name...");
         card.add(nameField).width(300).height(40).padTop(15);
         card.row();
+        nameField.setColor(BEIGE);
 
         nameField.setTextFieldListener((field, c) -> {
             if (c == '\n') confirmName();
@@ -119,8 +131,10 @@ public class PlayerSetupScreen implements Screen {
         // ---------------- START BUTTON (WICHTIG: VOR update!) ----------------
         startButton = new TextButton("START GAME", skin);
         startButton.setDisabled(true);
+        startButton.setColor(BEIGE);
 
         card.add(startButton).width(300).height(50).padTop(25);
+
 
         startButton.addListener(new ChangeListener() {
             @Override
@@ -235,7 +249,7 @@ public class PlayerSetupScreen implements Screen {
         tf.selection = white.tint(new Color(0.3f, 0.6f, 0.8f, 0.6f));
         skin.add("default", tf);
 
-        Drawable panel = white.tint(new Color(0.12f, 0.12f, 0.15f, 1));
+        Drawable panel = white.tint(new Color(Brown));
         skin.add("panel", panel, Drawable.class);
 
         return skin;

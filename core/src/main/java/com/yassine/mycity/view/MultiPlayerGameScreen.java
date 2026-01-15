@@ -356,7 +356,7 @@ public class MultiPlayerGameScreen implements Screen {
             // Titel
             font.setColor(Color.WHITE);
             font.getData().setScale(2.0f);
-            String summaryTitle = "Round " + (state.round - 1) + " Summary";
+            String summaryTitle = "Episode " + (state.round) + " Summary";
             layout.setText(font, summaryTitle);
             float titleX = cam.viewportWidth / 2 - layout.width / 2;
             float titleY = cam.viewportHeight - 150;
