@@ -8,7 +8,7 @@ public class Lwjgl3Launcher {
     public static void main(String[] args) {
         Lwjgl3ApplicationConfiguration cfg = new Lwjgl3ApplicationConfiguration();
         cfg.setTitle("My City");
-        cfg.setWindowedMode(960, 760);
+        cfg.setWindowedMode(1060, 760);
         cfg.useVsync(true);
         new Lwjgl3Application(new MyCityGame(), cfg);
     }
