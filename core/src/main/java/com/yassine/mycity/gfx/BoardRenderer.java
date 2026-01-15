@@ -4,7 +4,6 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.yassine.mycity.model.GameState;
 import com.yassine.mycity.rules.Building;
 import com.yassine.mycity.rules.Cell;
 import com.yassine.mycity.world.Board;
@@ -12,11 +11,20 @@ import com.yassine.mycity.world.Terrain;
 
 public class BoardRenderer {
 
-    private final Board board;
+    private Board board;
     private final Tiles tiles;
     private final int cell;
     private float originX = 0f;
     private float originY = 0f;
+
+    public void setBoard(Board board) {
+        this.board = board;
+    }
+
+    // Getter für board hinzufügen
+    public Board getBoard() {
+        return board;
+    }
 
     public void setOrigin(float x, float y) {
         this.originX = x;
@@ -71,44 +79,11 @@ public class BoardRenderer {
         }
     }
 
-    public void drawPlaced(SpriteBatch batch, GameState state) {
-        // Alle platzierten Gebäude zeichnen
-        for (GameState.PlacedBuilding pb : state.placedBuildings) {
-            // Zellen des Gebäudes holen
-            java.util.List<Cell> cells = pb.building.transformed(
-                    pb.x, pb.y, pb.rotation, pb.mirror
-            );
-
-            // Richtige Textur basierend auf der Farbe wählen
-            Texture pieceTexture;
-            switch (pb.building.getColorType()) {
-                case YELLOW:
-                    pieceTexture = tiles.pieceYellow;
-                    break;
-                case RED:
-                    pieceTexture = tiles.pieceRed;
-                    break;
-                case BLUE:
-                default:
-                    pieceTexture = tiles.pieceBlue;
-                    break;
-            }
-
-            // Jede Zelle des Gebäudes zeichnen
-            for (Cell c : cells) {
-                float px = originX + c.x() * cell;
-                float py = originY + c.y() * cell;
-                batch.draw(pieceTexture, px, py);
-                batch.draw(tiles.pieceEdge, px, py);
-            }
-        }
-    }
-
     // Caller must do sr.begin(Filled) before calling
     public void drawGhostFilled(ShapeRenderer sr, Iterable<Cell> cells,
                                 Building building, boolean ok) {
         Color ghostColor = building.getGdxColor();
-        ghostColor.a = ok ? 0.25f : 0.15f; // Transparenz basierend auf Validität
+        ghostColor.a = ok ? 0.25f : 0.15f;
         sr.setColor(ghostColor);
         for (Cell c : cells) {
             sr.rect(originX + c.x() * cell, originY + c.y() * cell, cell, cell);
