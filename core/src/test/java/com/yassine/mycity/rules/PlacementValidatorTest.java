@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit test für PlacementValidator
- * Testet die Regeln für das platzieren von Gebäuden
+ * 
  */
 public class PlacementValidatorTest {
 
@@ -103,6 +103,98 @@ public class PlacementValidatorTest {
         );
         
         assertTrue(result.ok);
+    }
+
+     // Test 6: Gebäude kreuzt Fluss (WICHTIG!)
+    @Test
+    public void testCrossesRiver() {
+        // Fluss-Linie bei x=5
+        List<int[]> riverPath = new ArrayList<>();
+        riverPath.add(new int[]{5, 0});
+        riverPath.add(new int[]{5, 11});
+        board.setRiverPath(riverPath);
+        
+        // Platzierung die Fluss überquert (bei x=4, geht bis x=5 -> beide Seiten!)
+        PlacementValidator.Result result = PlacementValidator.validate(
+            board, testPiece, 4, 3, Building.Rotation.R0, false, true
+        );
+        
+        assertFalse(result.ok);
+        assertEquals(PlacementValidator.FailReason.CROSSES_RIVER, result.reason);
+    }
+
+    // Test 7: Zweites Gebäude muss vorhandenes berühren
+    @Test
+    public void testSecondPieceMustTouchExisting() {
+        // Fluss erstellen
+        List<int[]> riverPath = new ArrayList<>();
+        riverPath.add(new int[]{5, 0});
+        riverPath.add(new int[]{5, 11});
+        board.setRiverPath(riverPath);
+        
+        // Platzierung ohne Nachbarn (isFirst=false)
+        PlacementValidator.Result result = PlacementValidator.validate(
+            board, testPiece, 8, 8, Building.Rotation.R0, false, false
+        );
+        
+        assertFalse(result.ok);
+        assertEquals(PlacementValidator.FailReason.MUST_TOUCH_EXISTING, result.reason);
+    }
+
+    // Test 8: Zweites Gebäude berührt vorhandenes erfolgreich
+    @Test
+    public void testSecondPieceTouchesExistingSuccessfully() {
+        // Fluss erstellen
+        List<int[]> riverPath = new ArrayList<>();
+        riverPath.add(new int[]{5, 0});
+        riverPath.add(new int[]{5, 11});
+        board.setRiverPath(riverPath);
+        
+        // Erstes Gebäude platzieren
+        board.setOccupied(3, 3, true);
+        
+        // Zweites Gebäude direkt daneben (bei 3,4 - berührt 3,3)
+        PlacementValidator.Result result = PlacementValidator.validate(
+            board, testPiece, 3, 4, Building.Rotation.R0, false, false
+        );
+        
+        assertTrue(result.ok);
+    }
+
+    // Test 9: Horizontaler Fluss-Test
+    @Test
+    public void testHorizontalRiverCrossing() {
+        // Horizontaler Fluss bei y=5
+        List<int[]> riverPath = new ArrayList<>();
+        riverPath.add(new int[]{0, 5});
+        riverPath.add(new int[]{11, 5});
+        board.setRiverPath(riverPath);
+        
+        // Gebäude kreuzt horizontalen Fluss (y=4, geht bis y=5)
+        PlacementValidator.Result result = PlacementValidator.validate(
+            board, testPiece, 3, 4, Building.Rotation.R0, false, true
+        );
+        
+        assertFalse(result.ok);
+        assertEquals(PlacementValidator.FailReason.CROSSES_RIVER, result.reason);
+    }
+
+    // Test 10: Gültige Platzierung auf freiem Gras
+    @Test
+    public void testValidPlacementOnGrass() {
+        // Fluss erstellen für erste Platzierung
+        List<int[]> riverPath = new ArrayList<>();
+        riverPath.add(new int[]{5, 0});
+        riverPath.add(new int[]{5, 11});
+        board.setRiverPath(riverPath);
+        
+        // Gültige Platzierung neben Fluss
+        PlacementValidator.Result result = PlacementValidator.validate(
+            board, testPiece, 3, 3, Building.Rotation.R0, false, true
+        );
+        
+        assertTrue(result.ok);
+        assertEquals(PlacementValidator.FailReason.OK, result.reason);
     }
 
 
