@@ -79,7 +79,7 @@ public class BoardRenderer {
         }
     }
 
-    // Caller must do sr.begin(Filled) before calling
+   
     public void drawGhostFilled(ShapeRenderer sr, Iterable<Cell> cells,
                                 Building building, boolean ok) {
         Color ghostColor = building.getGdxColor();
@@ -90,7 +90,6 @@ public class BoardRenderer {
         }
     }
 
-    // Caller must do sr.begin(Line) before calling
     public void drawGhostOutline(ShapeRenderer sr, Iterable<Cell> cells,
                                  Building building) {
         Color outlineColor = building.getGdxColor();

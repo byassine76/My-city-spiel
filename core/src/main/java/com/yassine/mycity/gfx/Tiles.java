@@ -111,11 +111,11 @@ public class Tiles {
         int trunkH = s / 3;
         int crownR = s / 3;
 
-        // Draw trunk (brown)
+        // Draw trunk 
         p.setColor(new Color(0.35f, 0.25f, 0.15f, 1f));
         p.fillRectangle(cx - trunkW / 2, cy - trunkH / 2, trunkW, trunkH);
 
-        // Draw crown (dark green, roughly circular)
+        // Draw crown 
         p.setColor(new Color(0.1f, 0.4f, 0.15f, 1f));
         for (int dy = -crownR; dy <= crownR; dy++) {
             for (int dx = -crownR; dx <= crownR; dx++) {
@@ -155,7 +155,7 @@ public class Tiles {
         // Draw rock as irregular grey shape
         p.setColor(new Color(0.5f, 0.5f, 0.52f, 1f));
 
-        // Fill the rock shape (simplified filled polygon)
+        // Fill the rock shape 
         for (int y = cy - rockSize / 2; y <= cy + rockSize / 2; y++) {
             for (int x = cx - rockSize / 2; x <= cx + rockSize / 2; x++) {
                 // Simple circular approximation

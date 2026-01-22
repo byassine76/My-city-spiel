@@ -4,9 +4,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Unit tests für das Scoring System
- */
+
+ //Unit tests für das Scoring System
+ 
 public class ScoringTest {
 
     private Board board;
@@ -16,7 +16,7 @@ public class ScoringTest {
         board = new Board(11, 11, -1);
     }
 
-    // Test 1: Leeres Board
+    // Leeres Board
     @Test
     public void testEmptyBoardScore() {
         Board.ScoreTally tally = board.tallyScore();
@@ -25,7 +25,7 @@ public class ScoringTest {
         assertEquals(121, tally.emptyGrass);
     }
 
-    // Test 2: Ein Baum
+    // Ein Baum
     @Test
     public void testSingleTreeScore() {
         board.setOccupied(5, 5, true);
@@ -37,7 +37,7 @@ public class ScoringTest {
         assertEquals(120, tally.emptyGrass);
     }
 
-    // Test 3: Ein Stein
+    //  Ein Stein
     @Test
     public void testSingleRockScore() {
         board.setOccupied(5, 5, true);
@@ -49,7 +49,7 @@ public class ScoringTest {
         assertEquals(120, tally.emptyGrass);
     }
 
-    // Test 4: Mehrere Objekte
+    //  Mehrere Objekte
     @Test
     public void testMixedScore() {
         board.setOccupied(0, 0, true);
@@ -64,7 +64,7 @@ public class ScoringTest {
         assertEquals(119, tally.emptyGrass);
     }
 
-    // Test 5: Nicht-Gras Terrain ignoriert
+    //  Nicht-Gras Terrain ignoriert
     @Test
     public void testNonGrassTerrainIgnored() {
         board.setTerrain(5, 5, Terrain.MOUNTAIN);

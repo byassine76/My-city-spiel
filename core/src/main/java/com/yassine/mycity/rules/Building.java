@@ -12,7 +12,7 @@ public class Building {
     public enum ColorType { YELLOW, RED, BLUE }
 
     private final String id;          // optional label
-    private final int[][] shape;      // list of (dx, dy) cells relative to origin
+    private final int[][] shape;      
 
     public Building(String id, int[][] shape) {
         this.id = id;
@@ -52,7 +52,7 @@ public class Building {
             int x = p[0];
             int y = p[1];
 
-            // mirror on X axis (flip horizontally)
+            // mirror on X axis 
             if (mirrorX) x = -x;
 
             // rotate

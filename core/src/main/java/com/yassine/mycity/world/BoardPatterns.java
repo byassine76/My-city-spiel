@@ -7,16 +7,12 @@ public final class BoardPatterns {
 
     private BoardPatterns() {}
 
-    /**
-     * Creates the EXACT My City board pattern matching the real board.
-     * Grid: 11x11 (columns 0-10, rows 0-10)
-     * Coordinates: x=0 is left, y=0 is bottom
-     */
+   
     public static void paintClassic(Board b, long seed) {
         int W = b.cols;  // 11
         int H = b.rows;  // 11
 
-        // 0) Clear everything
+        //Clear everything
         for (int x = 0; x < W; x++) {
             for (int y = 0; y < H; y++) {
                 b.setTerrain(x, y, Terrain.GRASS);
@@ -26,7 +22,7 @@ public final class BoardPatterns {
             }
         }
 
-        // 1) MOUNTAINS - Original kleinere Form
+        //MOUNTAINS - Original kleinere Form
         // Row 4
         b.setTerrain(0, 4, Terrain.MOUNTAIN);
 
@@ -43,7 +39,7 @@ public final class BoardPatterns {
         // Row 8
         b.setTerrain(0, 8, Terrain.MOUNTAIN);
 
-        // 2) FOREST - Original kleinere Form
+       
         // Row 0
         b.setTerrain(10, 0, Terrain.FOREST);
         b.setTerrain(9, 0, Terrain.FOREST);
@@ -85,10 +81,9 @@ public final class BoardPatterns {
         // Row 9
         b.setTerrain(10, 9, Terrain.FOREST);
 
-        // Row 10
-        // Keine Wälder in Row 10
+   
 
-        // 3) RIVER - Exact zigzag path
+        // RIVER - Exact zigzag path
         List<int[]> path = new ArrayList<>();
 
         path.add(new int[]{5, 11});  // Start at top
@@ -113,13 +108,12 @@ public final class BoardPatterns {
 
         b.setRiverPath(path);
 
-        // 4) TREES - Exact positions
+        //  TREES - Exact positions
         int[][] treePositions = {
-            {2, 10},   // Bottom left
-            {8, 9},   // Left middle-low
-            {6, 7},   // Left middle-high
-            {2, 3},  // Top left
-            {6, 2},   // Right bottom
+            {2, 10},   
+            {8, 9},   
+            {6, 7},   
+            {6, 2},   
         };
 
         for (int[] pos : treePositions) {
@@ -128,13 +122,13 @@ public final class BoardPatterns {
             }
         }
 
-        // 5) ROCKS - Exact positions
+        //  ROCKS - Exact positions
         int[][] rockPositions = {
-            {10, 10},   // Left bottom
-            {0, 9},   // Left low
-            {10, 7},   // Left middle-high
-            {1, 5},   // Right bottom
-            {8, 5},   // Right middle
+            {10, 10}, 
+            {0, 9},   
+            {10, 7},   
+            {1, 5},   
+            {8, 5},   
             {8, 2},
             {0, 1},
             {6, 0} // Right top
@@ -146,7 +140,7 @@ public final class BoardPatterns {
             }
         }
 
-        // 6) Mountain decorations
+        //  Mountain decorations
         int[][] mountainRocks = {
             {0, 2}, {1, 4},
             {0, 6}, {1, 8},
@@ -159,7 +153,7 @@ public final class BoardPatterns {
             }
         }
 
-        // 7) Forest decorations
+        //  Forest decorations
         int[][] forestTrees = {
             {10, 1}, {9, 3},
             {8, 5}, {9, 6},

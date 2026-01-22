@@ -180,7 +180,7 @@ public class MultiPlayerGameScreen implements Screen {
 
         shapes.end();
 
-        // WICHTIG: Board für aktuellen Spieler aktualisieren VOR dem Rendern
+        // Board für aktuellen Spieler aktualisieren VOR dem Rendern
         updateBoardForCurrentPlayer();
 
         worldBatch.begin();
@@ -331,7 +331,6 @@ public class MultiPlayerGameScreen implements Screen {
             drawMiniPiecePreview(next, boxX + 20, boxY + 20);
         }
 
-        // Hilfe nur während des Spielens anzeigen
         if (state.phase == MultiPlayerGameState.Phase.PLAYING) {
             hudBatch.begin();
             font.setColor(Color.WHITE);
@@ -343,7 +342,7 @@ public class MultiPlayerGameScreen implements Screen {
             hudBatch.end();
         }
 
-        // RUNDEN-ZUSAMMENFASSUNG ANZEIGEN
+        // RUNDENZUSAMMENFASSUNG
         if (state.phase == MultiPlayerGameState.Phase.ROUND_SUMMARY) {
             // Overlay
             shapes.begin(ShapeRenderer.ShapeType.Filled);

@@ -32,7 +32,7 @@ public class Board {
                 terrain[x][y] = Terrain.GRASS;
     }
 
-    // --- getters / setters ---
+    
     public Terrain getTerrain(int x, int y) { return terrain[x][y]; }
     public void setTerrain(int x, int y, Terrain t) { terrain[x][y] = t; }
 
@@ -62,7 +62,7 @@ public class Board {
         if (v) tree[x][y] = false;
     }
 
-    // -------- River LINE API (NEW, fixes your compile errors) --------
+
     public List<int[]> getRiverPath() {
         return riverPath;
     }
@@ -71,7 +71,7 @@ public class Board {
         this.riverPath = path;
     }
 
-    // -------- Scoring --------
+    //Scoring
     public static class ScoreTally {
         public int trees, rocks, emptyGrass;
         public int total() { return (trees * 1) + (rocks * -1) + (emptyGrass * -1); }
@@ -91,7 +91,7 @@ public class Board {
 
     public int calculateScore() { return tallyScore().total(); }
 
-    // -------- Optional zone support (keep as is if used) --------
+    //Optional zone support
     public final Set<Long> riverStartZone = new HashSet<>();
 
     public static long key(int x, int y) {

@@ -47,8 +47,6 @@ public class PlayerSetupScreen implements Screen {
     }
 
 
-    // -------------------------------------------------------------------------
-
     @Override
     public void show() {
         stage = new Stage(new ScreenViewport());
@@ -66,7 +64,7 @@ public class PlayerSetupScreen implements Screen {
 
         root.add(card).width(1920).height(1080);
 
-        // ---------------- LOGO ----------------
+        //LOGO
         try {
             Image logo = new Image(new Texture("logoo.png"));
             logo.setScaling(Scaling.fit);
@@ -74,7 +72,7 @@ public class PlayerSetupScreen implements Screen {
             card.row();
         } catch (Exception ignored) {}
 
-        // ---------------- TITLE ----------------
+        //TITLE 
         Label title = new Label("Multiplayer Setup", skin, "title");
         card.add(title).padBottom(6);
         card.row();
@@ -84,7 +82,7 @@ public class PlayerSetupScreen implements Screen {
         card.add(subtitle).padBottom(25);
         card.row();
 
-        // ---------------- PLAYER COUNT BUTTONS ----------------
+        //PLAYER COUNT BUTTONS 
         ButtonGroup<TextButton> group = new ButtonGroup<>();
         group.setMaxCheckCount(1);
         group.setMinCheckCount(1);
@@ -106,7 +104,7 @@ public class PlayerSetupScreen implements Screen {
 
         card.row().padTop(20);
 
-        // ---------------- PLAYER LABELS ----------------
+        //PLAYER LABELS 
         playerLabels = new Label[4];
         for (int i = 0; i < 4; i++) {
             playerLabels[i] = new Label("", skin);
@@ -117,7 +115,7 @@ public class PlayerSetupScreen implements Screen {
         }
 
 
-        // ---------------- NAME INPUT ----------------
+        // NAME INPUT
         nameField = new TextField("", skin);
         nameField.setMessageText(" Enter player name...");
         card.add(nameField).width(300).height(40).padTop(15);
@@ -128,7 +126,7 @@ public class PlayerSetupScreen implements Screen {
             if (c == '\n') confirmName();
         });
 
-        // ---------------- START BUTTON (WICHTIG: VOR update!) ----------------
+        //START BUTTON
         startButton = new TextButton("START GAME", skin);
         startButton.setDisabled(true);
         startButton.setColor(BEIGE);
@@ -143,7 +141,7 @@ public class PlayerSetupScreen implements Screen {
             }
         });
 
-        // ---------------- BUTTON LISTENERS (JETZT SICHER) ----------------
+        //BUTTON LISTENERS
         for (int i = 0; i < countButtons.length; i++) {
             final int count = i + 1;
             TextButton btn = countButtons[i];
@@ -160,11 +158,9 @@ public class PlayerSetupScreen implements Screen {
             });
         }
 
-        // 🔥 ERST JETZT – alles existiert
         updatePlayerLabels();
     }
 
-    // -------------------------------------------------------------------------
 
     private void confirmName() {
         if (activeIndex >= playerCount) return;
@@ -210,7 +206,6 @@ public class PlayerSetupScreen implements Screen {
         game.setScreen(new MultiPlayerGameScreen(game, players));
     }
 
-    // -------------------------------------------------------------------------
 
     private Skin createSkin() {
         Skin skin = new Skin();
@@ -255,7 +250,7 @@ public class PlayerSetupScreen implements Screen {
         return skin;
     }
 
-    // -------------------------------------------------------------------------
+    
 
     @Override
     public void render(float delta) {

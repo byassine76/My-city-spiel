@@ -39,7 +39,7 @@ public class MultiPlayerGameState {
     private Map<Player, Integer> piecesPlacedByPlayer = new HashMap<>();
     private boolean[] hasPlacedCurrentPiece;
 
-    // Platzierte Gebäude speichern - jetzt pro Spieler
+    // Platzierte Gebäude speichern
     public static class PlacedBuilding {
         public final Building building;
         public final int x;

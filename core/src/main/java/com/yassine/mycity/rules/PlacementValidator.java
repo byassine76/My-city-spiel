@@ -57,17 +57,13 @@ public class PlacementValidator {
             if (t != Terrain.GRASS)
                 return Result.fail(FailReason.NOT_ON_GRASS);
 
-            // legacy safety: if any code still paints Terrain.RIVER tiles somewhere
+ 
             if (t == Terrain.RIVER)
                 return Result.fail(FailReason.ON_RIVER);
 
             footprint.add(key(c.x(), c.y()));
         }
 
-        // ---- River LINE rules (works with board.getRiverPath()) ----
-        // River path points are in GRID-LINE coordinates (not cell centers):
-        // vertical segment at x=k separates cells (k-1,y) and (k,y)
-        // horizontal segment at y=k separates cells (x,k-1) and (x,k)
         List<int[]> path = board.getRiverPath();
         boolean touchesRiverLine = false;
 
@@ -79,9 +75,9 @@ public class PlacementValidator {
                 int ax = a[0], ay = a[1];
                 int bx = b[0], by = b[1];
 
-                // We expect only axis-aligned segments
+         
                 if (ax == bx) {
-                    // vertical segment x = ax, y from min..max-1 (between rows)
+                    
                     int xLine = ax;
                     int y0 = Math.min(ay, by);
                     int y1 = Math.max(ay, by);
@@ -105,7 +101,7 @@ public class PlacementValidator {
                     }
 
                 } else if (ay == by) {
-                    // horizontal segment y = ay, x from min..max-1
+                
                     int yLine = ay;
                     int x0 = Math.min(ax, bx);
                     int x1 = Math.max(ax, bx);
@@ -129,7 +125,6 @@ public class PlacementValidator {
             }
         }
 
-        // ---- Adjacency rules ----
         if (isFirstPlacementForPlayer) {
             // first placement MUST touch the river line (not river tiles)
             if (!touchesRiverLine) return Result.fail(FailReason.MUST_TOUCH_RIVER_FIRST);

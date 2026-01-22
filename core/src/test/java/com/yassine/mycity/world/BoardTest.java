@@ -16,14 +16,14 @@ public class BoardTest {
         board = new Board(10, 10, -1);
     }
 
-    // Test 1: Überprüfe, dass das Board mit den richtigen Dimensionen erstellt wird
+    //  Überprüfe, dass das Board mit den richtigen Dimensionen erstellt wird
     @Test
     public void testBoardInitialization() {
         assertEquals(10, board.cols);
         assertEquals(10, board.rows);
     }
 
-    // Test 2: Überprüfe, dass alle Felder am Anfang Gras sind
+    // Überprüfe, dass alle Felder am Anfang Gras sind
     @Test
     public void testDefaultTerrainIsGrass() {
         assertEquals(Terrain.GRASS, board.getTerrain(0, 0));
@@ -31,7 +31,7 @@ public class BoardTest {
         assertEquals(Terrain.GRASS, board.getTerrain(9, 9));
     }
 
-    // Test 3: Überprüfe, ob Positionen korrekt validiert werden
+    // Überprüfe, ob Positionen korrekt validiert werden
     @Test
     public void testIsInside() {
         assertTrue(board.isInside(0, 0));
@@ -40,21 +40,21 @@ public class BoardTest {
         assertFalse(board.isInside(10, 0));
     }
 
-    // Test 4: Überprüfe Baum-Funktionen
+    //Überprüfe Baum-Funktionen
     @Test
     public void testSetTree() {
         board.setTree(2, 3, true);
         assertTrue(board.hasTree(2, 3));
     }
 
-    // Test 5: Überprüfe Stein-Funktionen
+    // Überprüfe Stein-Funktionen
     @Test
     public void testSetRock() {
         board.setRock(4, 5, true);
         assertTrue(board.hasRock(4, 5));
     }
 
-    // Test 6: Baum und Stein können nicht gleichzeitig auf einem Feld sein
+    // Baum und Stein können nicht gleichzeitig auf einem Feld sein
     @Test
     public void testTreeAndRockMutualExclusion() {
         board.setTree(2, 2, true);
@@ -68,7 +68,7 @@ public class BoardTest {
         assertFalse(board.hasRock(2, 2)); // Stein sollte entfernt sein
     }
 
-    // Test 7: Terrain ändern
+    // Terrain ändern
     @Test
     public void testSetTerrain() {
         board.setTerrain(3, 3, Terrain.MOUNTAIN);
@@ -78,7 +78,7 @@ public class BoardTest {
         assertEquals(Terrain.FOREST, board.getTerrain(3, 3));
     }
 
-     // Test 8: Occupied Funktionen
+     // Occupied Funktionen
     @Test
     public void testOccupied() {
         assertFalse(board.isOccupied(5, 5));
@@ -90,7 +90,7 @@ public class BoardTest {
         assertFalse(board.isOccupied(5, 5));
     }
 
-    // Test 9: Clear Occupied
+    // Clear Occupied
     @Test
     public void testClearOccupied() {
         board.setOccupied(1, 1, true);
@@ -104,7 +104,7 @@ public class BoardTest {
         assertFalse(board.isOccupied(3, 3));
     }
 
-    // Test 10: River Path setzen und abrufen
+    //River Path setzen und abrufen
     @Test
     public void testRiverPath() {
         java.util.List<int[]> path = new java.util.ArrayList<>();
@@ -117,7 +117,7 @@ public class BoardTest {
         assertEquals(2, board.getRiverPath().size());
     }
 
-    // Test 11: Score Tally - nur Bäume
+    //Score Tally - nur Bäume
     @Test
     public void testScoreTallyTrees() {
         board.setTree(1, 1, true);
@@ -132,7 +132,7 @@ public class BoardTest {
         assertEquals(3, tally.trees);
     }
 
-    // Test 12: Score Tally - nur Steine
+    // Score Tally - nur Steine
     @Test
     public void testScoreTallyRocks() {
         board.setRock(1, 1, true);

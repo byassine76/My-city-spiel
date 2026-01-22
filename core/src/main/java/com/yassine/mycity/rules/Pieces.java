@@ -22,8 +22,6 @@ public final class Pieces {
 
     public static final Building[] ALL_24 = concat3(YELLOW_8, RED_8, BLUE_8);
 
-    // ✅ Backward-compatibility so GameScreen keeps compiling:
-    // Your UI uses Pieces.DECK.length. We keep it.
     public static final Building[] DECK = ALL_24;
 
     private static Building[] makeSet(String prefix, int[][][] base) {

@@ -56,7 +56,7 @@ public class MultiPlayerGameController {
 
         Player currentPlayer = state.getCurrentPlayer();
         if (currentPlayer.score <= 0) {
-            // Wichtig: Spieler als "behandelt" markieren, bevor er ausscheidet
+           
             state.markPlayerHasPlaced(currentPlayer);
             endForPlayer();
 
@@ -163,7 +163,6 @@ public class MultiPlayerGameController {
         if (state.hoverX >= 0 && state.hoverY >= 0) {
             Player currentPlayer = state.getCurrentPlayer();
 
-            // WICHTIG: RICHTIGE LOGIK HIER
             // Wenn der Spieler NOCH KEINE Gebäude in dieser Runde platziert hat, muss er am Wasser sein
             // Wenn er bereits Gebäude platziert hat, muss er an ein bestehendes Gebäude angrenzen
             boolean isFirstPlacementForThisPlayer = !state.hasPlayerPlacedAnyPieces(currentPlayer);
